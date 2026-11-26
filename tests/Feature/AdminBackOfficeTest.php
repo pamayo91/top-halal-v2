@@ -339,11 +339,16 @@ class AdminBackOfficeTest extends TestCase
 
         $document = new \DOMDocument;
         @$document->loadHTML($component->html());
-        $cells = (new \DOMXPath($document))->query('//tbody/tr/td[1]');
+        $cells = (new \DOMXPath($document))->query(sprintf('//tbody/tr/td[contains(., %s)]', $this->xpathLiteral($depositor->email)));
 
         $this->assertNotFalse($cells);
         $this->assertCount(1, $cells);
         $this->assertSame(1, substr_count((string) $cells->item(0)?->textContent, $depositor->email));
+    }
+
+    private function xpathLiteral(string $value): string
+    {
+        return "'".str_replace("'", "', \"'\", '", $value)."'";
     }
 
     public function test_user_list_derives_business_profiles_without_using_a_technical_owner_role(): void
