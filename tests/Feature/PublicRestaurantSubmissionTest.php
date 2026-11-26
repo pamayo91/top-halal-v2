@@ -100,6 +100,19 @@ class PublicRestaurantSubmissionTest extends TestCase
         $this->assertDatabaseCount('restaurants', 0);
     }
 
+    public function test_retrying_the_same_submission_token_returns_the_original_proposal_without_a_second_email(): void
+    {
+        $this->fakeSubmissionIngestor('idempotent-retry');
+        $payload = $this->payload(['submission_token' => (string) str()->uuid()]);
+
+        $this->post(route('restaurant-submissions.store'), $payload)->assertRedirect(route('restaurant-submissions.thanks'));
+        $this->post(route('restaurant-submissions.store'), $payload)->assertRedirect(route('restaurant-submissions.thanks'));
+
+        $this->assertDatabaseCount('restaurants', 1);
+        $this->assertDatabaseCount('restaurant_submissions', 1);
+        Mail::assertQueued(TemplateMailable::class, 1);
+    }
+
     public function test_it_requires_one_category_and_one_feature(): void
     {
         $withoutCategories = $this->payload();
@@ -812,6 +825,7 @@ class PublicRestaurantSubmissionTest extends TestCase
         foreach (['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as $day) $hours[$day] = ['day' => $day, 'status' => 'closed'];
 
         return array_replace_recursive([
+            'submission_token' => (string) str()->uuid(),
             'name' => 'Restaurant de test',
             'halal_meat' => '1',
             'halal_chicken' => '0',

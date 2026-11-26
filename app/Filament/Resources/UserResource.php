@@ -55,6 +55,17 @@ class UserResource extends AdminResource
         return $user->legacy_wp_user_id === null ? 'Inscription V2' : 'Migré WordPress';
     }
 
+    /** An anonymous public depositor has no supplied personal name. */
+    public static function displayName(User $user): string
+    {
+        return filled($user->name) ? $user->name : $user->email;
+    }
+
+    public static function getRecordTitle(?\Illuminate\Database\Eloquent\Model $record): ?string
+    {
+        return $record instanceof User ? static::displayName($record) : parent::getRecordTitle($record);
+    }
+
     /** Primary business profile. Rights remain relationship- and policy-based. */
     public static function profileLabel(User $user): string
     {
@@ -182,7 +193,7 @@ class UserResource extends AdminResource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->searchable(['name', 'email'])->description(fn (User $user) => $user->email),
+                TextColumn::make('name')->label('Nom / e-mail')->state(fn (User $user) => static::displayName($user))->searchable(['name', 'email'])->description(fn (User $user) => $user->email),
                 TextColumn::make('origin')->label('Origine')->state(fn (User $user) => static::originLabel($user))->badge(),
                 TextColumn::make('profile')->label('Profil')->state(fn (User $user) => static::profileLabel($user))->badge()->color(fn (User $user) => static::profileColor($user)),
                 TextColumn::make('login_enabled')->label('Connexion')->state(fn (User $user) => static::connectionLabel($user))->badge()->color(fn (User $user) => $user->canLogIn() ? 'success' : 'gray'),

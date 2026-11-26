@@ -7,6 +7,7 @@ use App\Models\{Category, Feature, Restaurant, RestaurantClaim, RestaurantMedia,
 use App\Services\Location\{AddressSuggestionService, DuplicateRestaurantDetector, RestaurantLocationService};
 use App\Services\{MediaIngestor, RestaurantHours, RestaurantSlugService, RestaurantSubmissionMailer};
 use Illuminate\Http\{JsonResponse, RedirectResponse, Request};
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\{DB, Hash, URL};
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -21,6 +22,7 @@ class PublicRestaurantSubmissionController extends Controller
             'features' => Feature::query()->orderBy('name')->get(['id', 'name']),
             'days' => ['monday' => 'Lundi', 'tuesday' => 'Mardi', 'wednesday' => 'Mercredi', 'thursday' => 'Jeudi', 'friday' => 'Vendredi', 'saturday' => 'Samedi', 'sunday' => 'Dimanche'],
             'authenticatedSubmitterEmail' => request()->user()?->email,
+            'submissionToken' => (string) Str::uuid(),
         ]);
     }
 
@@ -65,6 +67,9 @@ class PublicRestaurantSubmissionController extends Controller
     public function store(StorePublicRestaurantSubmissionRequest $request, AddressSuggestionService $suggestions, RestaurantLocationService $locations, MediaIngestor $media, RestaurantSubmissionMailer $mailer, DuplicateRestaurantDetector $duplicates): RedirectResponse
     {
         $data = $request->validated();
+        if ($existing = RestaurantSubmission::query()->where('submission_token', $data['submission_token'])->with('restaurant')->first()) {
+            return $this->alreadySubmitted($existing->restaurant, $existing->user_id === null);
+        }
         $authenticatedUser = $request->user();
         $submitterEmail = Str::lower(trim($authenticatedUser?->email ?? $data['email']));
         try {
@@ -96,7 +101,8 @@ class PublicRestaurantSubmissionController extends Controller
         ])->values()->all();
 
         $token = $authenticatedUser ? null : Str::random(64);
-        $restaurant = DB::transaction(function () use ($data, $location, $hours, $locations, $media, $request, $token, $duplicateDetails, $authenticatedUser, $submitterEmail): Restaurant {
+        try {
+            $restaurant = DB::transaction(function () use ($data, $location, $hours, $locations, $media, $request, $token, $duplicateDetails, $authenticatedUser, $submitterEmail): Restaurant {
             $restaurant = Restaurant::create([
                 'name' => trim($data['name']),
                 'slug' => app(RestaurantSlugService::class)->generate($data['name'], $location['city_name'] ?? null, $location['postal_code'] ?? null),
@@ -145,6 +151,7 @@ class PublicRestaurantSubmissionController extends Controller
 
             $submission = RestaurantSubmission::create([
                 'restaurant_id' => $restaurant->id,
+                'submission_token' => $data['submission_token'],
                 'user_id' => $authenticatedUser?->id,
                 'submitter_email' => $submitterEmail,
                 'submitter_role' => $data['submitter_role'],
@@ -183,7 +190,15 @@ class PublicRestaurantSubmissionController extends Controller
             }
 
             return $restaurant;
-        });
+            });
+        } catch (QueryException $exception) {
+            // A second request may have crossed the first between the lookup
+            // above and the unique database write. Never enqueue its e-mails.
+            $existing = RestaurantSubmission::query()->where('submission_token', $data['submission_token'])->with('restaurant')->first();
+            if (! $existing) throw $exception;
+
+            return $this->alreadySubmitted($existing->restaurant, $existing->user_id === null);
+        }
 
         $submission = $restaurant->submission()->with('restaurant')->firstOrFail();
         if ($authenticatedUser) {
@@ -217,6 +232,14 @@ class PublicRestaurantSubmissionController extends Controller
         return view('public.restaurant-submission.thanks', [
             'restaurantName' => session('submitted_restaurant'),
             'requiresEmailVerification' => session('submitted_restaurant_requires_email_verification', true),
+        ]);
+    }
+
+    private function alreadySubmitted(Restaurant $restaurant, bool $requiresEmailVerification): RedirectResponse
+    {
+        return redirect()->route('restaurant-submissions.thanks')->with([
+            'submitted_restaurant' => $restaurant->name,
+            'submitted_restaurant_requires_email_verification' => $requiresEmailVerification,
         ]);
     }
 

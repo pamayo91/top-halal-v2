@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-26
+
+- Added idempotent public restaurant-submission tokens and a Filament fallback label for anonymous depositors.
+
 ## 2026-11-02
 
 - Contributions : protection anti-spam commune des vérifications anonymes (avis, commentaires, signalements) avec délai signé, honeypot, limites HMAC IP/e-mail et déduplication atomique pending ; un rejet ne crée ni vérification, contribution, Delivery Log, job ni e-mail, tandis que le renvoi de lien expiré reste opérationnel.

@@ -24,6 +24,7 @@
             <div class="submission-layout">
                 <form class="submission-form" method="post" action="{{ route('restaurant-submissions.store') }}" enctype="multipart/form-data" novalidate>
                     @csrf
+                    <input type="hidden" name="submission_token" value="{{ old('submission_token', $submissionToken) }}">
                     <input type="hidden" name="current_step" value="{{ $initialStep }}" data-current-step-input>
 
                     <section class="submission-step" data-submission-step="1" aria-labelledby="submission-step-1-title">

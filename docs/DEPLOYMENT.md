@@ -1,5 +1,9 @@
 # Deployment — Preproduction & Production
 
+## Restaurant submission idempotency release — 2026-11-26
+
+This is a COMPLET release. Capture `regression:snapshot --json` before deployment, deploy the committed revision to preproduction, run the forward-only nullable unique `restaurant_submissions.submission_token` migration, clear/rebuild caches, and run the targeted `PublicRestaurantSubmissionTest`. Validate with a synthetic address that a repeated identical multipart POST produces one restaurant, one submission and one verification e-mail; validate the Filament user label through the dedicated test administrator. Finish with `composer test:regression` using the snapshot ID. Do not run this release against production without explicit authorization.
+
 ## Principles
 - No Docker.
 - Deploy preproduction over SSH using Git directly on the server; rsync is not the primary deployment method.

@@ -1,5 +1,9 @@
 # Top-Halal V2 — Status
 
+## 2026-11-26 — Audit public d’ajout restaurant : correction préproduction en cours de validation
+
+L’audit production en lecture seule a retrouvé cinq propositions du même déposant, toutes confirmées puis publiées une fois ; les cinq vérifications sont des liens distincts, chacun rattaché à une proposition, et non des réémissions. Le parcours public ne demande pas de nom : le compte créé après preuve e-mail a donc un nom vide par contrat. La correction préproduction ajoute l’affichage BO de l’e-mail comme libellé de secours et un jeton UUID idempotent par rendu de formulaire afin qu’une reprise identique après réponse perdue ne crée ni deuxième fiche ni e-mail. Les tentatives ultérieures signalées en 504 ne laissent aucune écriture retrouvable dans les données disponibles ; les noms ou heures restent nécessaires pour les identifier historiquement.
+
 ## 2026-11-02 — Protection anti-spam des contributions en préproduction
 
 Les avis, commentaires et signalements anonymes partagent maintenant un délai GET/POST signé, le honeypot existant, des limites IP/e-mail à clés HMAC et une empreinte unique atomique de vérification pending. Un POST initial répété ne crée ni nouvelle vérification, ni contribution, ni Delivery Log, ni job, ni e-mail ; le renvoi explicite d’un lien expiré reste distinct. La recette SMTP contrôlée préproduction a créé une seule vérification et un seul e-mail `sent`, effectivement reçu dans la Maildir de recette; queue et `failed_jobs` sont vides. La production reste inchangée en attente d’autorisation distincte.

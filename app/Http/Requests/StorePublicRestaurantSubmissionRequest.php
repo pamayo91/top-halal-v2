@@ -19,6 +19,10 @@ class StorePublicRestaurantSubmissionRequest extends FormRequest
     public function rules(): array
     {
         return [
+            // The browser keeps this value when it retries the same multipart
+            // POST after a lost response. It is intentionally unrelated to an
+            // e-mail address or identity proof.
+            'submission_token' => ['required', 'uuid'],
             'name' => ['required', 'string', 'max:255'],
             'halal_meat' => ['nullable', 'boolean'],
             'halal_chicken' => ['nullable', 'boolean'],
