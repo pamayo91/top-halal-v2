@@ -327,6 +327,25 @@ class AdminBackOfficeTest extends TestCase
             ->assertCanNotSeeTableRecords([$otherUser]);
     }
 
+    public function test_user_list_shows_a_nameless_depositor_email_once_in_the_name_email_cell(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $depositor = User::factory()->create(['name' => '', 'email' => 'deposant-sans-nom@example.test']);
+
+        $component = Livewire::actingAs($admin)
+            ->test(ListUsers::class)
+            ->set('tableSearch', $depositor->email)
+            ->assertCanSeeTableRecords([$depositor]);
+
+        $document = new \DOMDocument;
+        @$document->loadHTML($component->html());
+        $cells = (new \DOMXPath($document))->query('//tbody/tr/td[1]');
+
+        $this->assertNotFalse($cells);
+        $this->assertCount(1, $cells);
+        $this->assertSame(1, substr_count((string) $cells->item(0)?->textContent, $depositor->email));
+    }
+
     public function test_user_list_derives_business_profiles_without_using_a_technical_owner_role(): void
     {
         $standard = User::factory()->create(['role' => 'user']);
