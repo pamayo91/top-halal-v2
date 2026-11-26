@@ -23,8 +23,17 @@ class SecurityHeadersTest extends TestCase
         $response = $this->get('/admin/login');
 
         $this->assertStringContainsString("'unsafe-eval'", (string) $response->headers->get('Content-Security-Policy'));
+        $this->assertStringContainsString("script-src-elem 'self' https://www.googletagmanager.com 'unsafe-inline' https://unpkg.com", (string) $response->headers->get('Content-Security-Policy'));
         $this->assertStringContainsString('https://unpkg.com', (string) $response->headers->get('Content-Security-Policy'));
         $this->assertStringContainsString('https://ui-avatars.com', (string) $response->headers->get('Content-Security-Policy'));
+    }
+
+    public function test_public_script_elements_do_not_allow_inline_scripts(): void
+    {
+        $response = $this->get('/health');
+
+        $this->assertStringContainsString("script-src-elem 'self' https://www.googletagmanager.com", (string) $response->headers->get('Content-Security-Policy'));
+        $this->assertStringNotContainsString("script-src-elem 'self' https://www.googletagmanager.com 'unsafe-inline'", (string) $response->headers->get('Content-Security-Policy'));
     }
 
     public function test_production_preview_redirects_to_the_canonical_site(): void

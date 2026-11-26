@@ -25,7 +25,10 @@ class SecurityHeaders
             // Filament 5 evaluates its component expressions through Alpine.
             // Keep this compatibility exception inside the back-office only.
             "script-src 'self' 'unsafe-inline'".($admin ? " 'unsafe-eval' https://unpkg.com" : ''),
-            "script-src-elem 'self' https://www.googletagmanager.com".($admin ? ' https://unpkg.com' : ''),
+            // script-src-elem overrides script-src for script elements. Filament
+            // renders its Alpine component initialisers inline, so its existing
+            // back-office-only compatibility allowance must be present here too.
+            "script-src-elem 'self' https://www.googletagmanager.com".($admin ? " 'unsafe-inline' https://unpkg.com" : ''),
             "style-src 'self' 'unsafe-inline'".($admin ? ' https://unpkg.com' : ''),
         ];
 
