@@ -346,6 +346,25 @@ class AdminBackOfficeTest extends TestCase
         $this->assertSame(1, substr_count((string) $cells->item(0)?->textContent, $depositor->email));
     }
 
+    public function test_user_list_shows_a_named_account_name_then_email_in_the_name_email_cell(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $user = User::factory()->create(['name' => 'Amina Martin', 'email' => 'amina.martin@example.test']);
+
+        $component = Livewire::actingAs($admin)
+            ->test(ListUsers::class)
+            ->set('tableSearch', $user->email)
+            ->assertCanSeeTableRecords([$user]);
+
+        $document = new \DOMDocument;
+        @$document->loadHTML($component->html());
+        $cells = (new \DOMXPath($document))->query(sprintf('//tbody/tr/td[contains(., %s)]', $this->xpathLiteral($user->email)));
+
+        $this->assertNotFalse($cells);
+        $this->assertCount(1, $cells);
+        $this->assertSame('AminaMartin'.$user->email, preg_replace('/\s+/', '', (string) $cells->item(0)?->textContent));
+    }
+
     private function xpathLiteral(string $value): string
     {
         return "'".str_replace("'", "', \"'\", '", $value)."'";
