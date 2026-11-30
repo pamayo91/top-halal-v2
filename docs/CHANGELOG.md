@@ -2,6 +2,7 @@
 
 ## 2026-11-30
 
+- Declared only the stable 512px PNG as the public tab icon for preproduction testing.
 - Replaced the multi-file favicon back-office workflow with one validated 512px site-icon source and atomic derived public variants.
 - Simplified Filament favicon management to one compact, multi-file import flow and initialized active files in persistent storage.
 - Restored the supplied official six-file favicon pack byte-for-byte as the default and active preproduction configuration.

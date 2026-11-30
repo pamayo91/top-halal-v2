@@ -16,19 +16,19 @@ class FaviconSettingsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_public_head_includes_versioned_tab_icons_and_a_stable_512px_discovery_icon(): void
+    public function test_public_head_declares_only_the_stable_512px_tab_icon(): void
     {
         $response = $this->get('/');
 
         $response->assertOk()
             ->assertSee('rel="icon"', false)
-            ->assertSee('sizes="16x16"', false)
-            ->assertSee('sizes="32x32"', false)
             ->assertSee('sizes="512x512"', false)
             ->assertSee('site-icon.png', false)
             ->assertSee('rel="apple-touch-icon"', false)
             ->assertSee('sizes="180x180"', false)
             ->assertSee('rel="manifest"', false);
+
+        $this->assertSame(1, substr_count($response->getContent(), 'rel="icon"'));
 
         $this->get('/site-icon.png')->assertOk()->assertHeader('Content-Type', 'image/png');
         $this->get('/favicon.ico')->assertOk()->assertHeader('Content-Type', 'image/x-icon');
