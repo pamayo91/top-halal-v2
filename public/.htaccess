@@ -32,3 +32,10 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+<IfModule mod_headers.c>
+    <Files "favicon.ico">
+        Header always set Cache-Control "no-cache, max-age=0, must-revalidate"
+        Header always unset Expires
+    </Files>
+</IfModule>

@@ -85,10 +85,24 @@ class FaviconSettings
             $disk->delete($path);
         }
 
+        $this->syncPublicIco($slots);
         Setting::updateOrCreate(['key' => self::SETTINGS_KEY], ['group' => 'general', 'value' => ['slots' => $slots]]);
     }
 
     public function forget(): void { Cache::forget(self::CACHE_KEY); }
+
+    public function syncPublicIco(?array $slots = null): void
+    {
+        $slots ??= (array) ((array) (Setting::query()->where('key', self::SETTINGS_KEY)->value('value') ?? []))['slots'];
+        $custom = (array) ($slots['ico'] ?? []);
+        $contents = isset($custom['path']) && Storage::disk('public')->exists($custom['path'])
+            ? Storage::disk('public')->get($custom['path'])
+            : file_get_contents(public_path('images/favicons/favicon.ico'));
+
+        if (file_put_contents(public_path('favicon.ico'), $contents) === false) {
+            throw new \RuntimeException('Impossible de synchroniser le favicon ICO public.');
+        }
+    }
 
     /** @return array{contents: string} */
     private function validateUpload(string $path, array $definition, string $slot): array

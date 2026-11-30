@@ -55,6 +55,20 @@ class FaviconSettingsTest extends TestCase
         $this->assertSame($before['tab_16']['checksum'], $restored['tab_16']['checksum']);
     }
 
+    public function test_active_ico_is_synchronized_to_the_physical_public_path_for_servers_that_bypass_laravel_for_ico_files(): void
+    {
+        Storage::fake('public');
+        $service = app(FaviconSettings::class);
+        $contents = file_get_contents(public_path('images/favicons/favicon.ico'));
+        Storage::disk('public')->put('favicon-drafts/replacement.ico', $contents);
+
+        $service->save(['ico' => 'favicon-drafts/replacement.ico'], []);
+
+        $this->assertSame($contents, file_get_contents(public_path('favicon.ico')));
+        $service->save([], ['ico' => true]);
+        $this->assertSame($contents, file_get_contents(public_path('favicon.ico')));
+    }
+
     public function test_wrong_png_dimensions_are_rejected_before_the_active_configuration_changes(): void
     {
         Storage::fake('public');
