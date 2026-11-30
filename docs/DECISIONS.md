@@ -1,5 +1,9 @@
 # Architectural & Product Decisions
 
+## 2026-11-30 — D057 — Pack favicon fourni préservé octet pour octet (FAST)
+
+Le pack de six fichiers remis par le propriétaire remplace les variantes graphiques précédentes sans conversion ni régénération. Les six actifs par défaut sont copiés tels quels; une absence de réglage favicons signifie explicitement ce pack. Les mécanismes existants de remplacement individuel, restauration et synchronisation du fichier ICO restent inchangés. La validation porte sur les dimensions décodées et les SHA-256 réellement téléchargés depuis la préproduction.
+
 ## 2026-11-30 — D056 — Icône d’onglet simplifiée par taille (FAST)
 
 Les PNG d’onglet et les trois résolutions ICO utilisent une silhouette dédiée, générée de façon déterministe à la taille finale, au lieu de réduire l’emblème détaillé. Le motif conserve vert foncé, or et ivoire mais supprime les détails non lisibles; une marge transparente d’un pixel est conservée à 16 px. Les icônes Apple et Android ne changent pas. C’est une correction visuelle du shell global de niveau FAST : tests ciblés, vérification réelle navigateur et déploiement préproduction uniquement.

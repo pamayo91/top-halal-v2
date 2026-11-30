@@ -47,7 +47,6 @@ Les secrets restent dans `.env`; les réglages V2 ne contiennent que des valeurs
 
 La page « Réglages » comprend une section « Favicons ». Les six emplacements officiels (ICO de compatibilité, PNG d’onglet 16 et 32 px, Apple Touch 180 px, Android 192 et 512 px) exposent leur usage, format, dimensions et version active. Les deux tailles d’onglet sont aussi visibles sur fonds clair et sombre. Chaque fichier peut être remplacé indépendamment, prévisualisé avant la sauvegarde globale ou rétabli individuellement au pack livré. Le serveur vérifie le contenu réel, la taille exacte des PNG, la structure ICO et 512 Ko maximum avant toute modification de la configuration active. Les personnalisations sont dans le disque public persistant, hors du répertoire déployé, et les URLs du head/manifeste sont versionnées par checksum. /favicon.ico est servi par l’application avec la version active et ne peut donc pas rester sur le fallback statique Apache.
 
-Le pack d’onglet livré est dessiné spécifiquement à 16 et 32 px : étoile vert foncé proche du bord transparent, contour doré unique et continu, minaret ivoire volontairement large. Les petits losanges et filets de l’emblème détaillé ne sont pas repris dans ces tailles. Le favicon ICO contient les mêmes variantes 16, 32 et 48 px; Apple Touch et Android conservent l’emblème détaillé.
 
 ## Non-régression
 

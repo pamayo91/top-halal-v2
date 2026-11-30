@@ -1,5 +1,9 @@
 # Top-Halal V2 — Status
 
+## 2026-11-30 — Pack favicon original rétabli en préproduction
+
+Les six fichiers fournis par le propriétaire sont de nouveau les fichiers actifs, sans transformation : ICO, PNG 16/32, Apple Touch et Android 192/512. Le réglage persistant favicons était absent, donc aucune surcouche BO n’était active; la synchronisation du fichier ICO public utilise désormais le fichier original. Les scripts de génération et de comparaison de variantes créées pendant la correction précédente ont été retirés. La vérification HTTP compare les SHA-256 des réponses aux fichiers source et le contrôle Firefox profil vierge reste dépendant de l’automatisation de navigateur disponible.
+
 ## 2026-11-30 — Correction de netteté favicon livrée en préproduction
 
 Les PNG d’onglet et l’ICO actif utilisent le nouveau motif simplifié. Les URLs versionnées du head référencent les PNG actifs; le manifeste Android reste inchangé. Sur cet hébergement, Apache sert directement l’extension ICO : le réglage favicon synchronise donc aussi le fichier public à chaque sauvegarde ou retour au pack, et la commande favicons:sync-ico est exécutée à chaque déploiement pour préserver un override persistant. Les tests Feature ciblés sont verts (4 tests, 32 assertions). Le contrôle Firefox dans un profil vierge reste à effectuer : l’automatisation de la fenêtre Firefox est actuellement bloquée par la politique d’URL de l’environnement; le test Playwright Filament reste aussi non exécuté faute de runtime Node disponible.
