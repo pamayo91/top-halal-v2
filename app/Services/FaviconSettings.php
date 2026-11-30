@@ -135,7 +135,7 @@ class FaviconSettings
         $contents = isset($custom['path']) && Storage::disk('public')->exists($custom['path']) ? Storage::disk('public')->get($custom['path']) : file_get_contents(public_path('images/favicons/favicon.ico'));
         $target = $this->publicIcoPath();
         $temporary = tempnam(dirname($target), 'favicon-');
-        if ($temporary === false || file_put_contents($temporary, $contents) === false || ! rename($temporary, $target)) {
+        if ($temporary === false || file_put_contents($temporary, $contents) === false || ! chmod($temporary, 0644) || ! rename($temporary, $target)) {
             if ($temporary !== false && file_exists($temporary)) @unlink($temporary);
             throw new \RuntimeException('Impossible de synchroniser le favicon ICO public.');
         }
