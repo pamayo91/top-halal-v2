@@ -8,7 +8,7 @@
     # The active favicon is held in persistent Laravel storage. This must run
     # before the normal existing-file bypass so /favicon.ico never gets stuck
     # on the deployed fallback file after an administrator replacement.
-    RewriteRule ^favicon\.ico$ index.php [END]
+    RewriteRule ^favicon\.ico$ index.php [L]
 
     # Force HTTPS on preproduction.
     RewriteCond %{HTTPS} !=on
