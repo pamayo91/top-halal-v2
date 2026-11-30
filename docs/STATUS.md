@@ -1,8 +1,8 @@
 # Top-Halal V2 — Status
 
-## 2026-11-30 — Icône du site unique en cours de validation préproduction
+## 2026-11-30 — Icône du site unique validée en préproduction
 
-La section Système > Réglages > Icône du site ne présente que l’aperçu actif et l’action « Changer l’icône ». Au déploiement, les six fichiers publics existants restent strictement inchangés et leur référence persistante est idempotente. Seul l’enregistrement ultérieur d’un PNG 512 × 512 valide conserve ce fichier source puis génère et active ensemble les PNG 16/32/180/192 et l’ICO 16/32/48. L’accueil déclare également `site-icon.png`, URL stable du PNG 512 px destinée notamment à Google. La validation préproduction doit s’achever sans import BO afin de préserver le pack actif.
+La section Système > Réglages > Icône du site ne présente que l’aperçu actif et l’action « Changer l’icône ». Au déploiement, les six fichiers publics existants restent strictement inchangés et leur référence persistante est idempotente. Seul l’enregistrement ultérieur d’un PNG 512 × 512 valide conserve ce fichier source puis génère et active ensemble les PNG 16/32/180/192 et l’ICO 16/32/48. L’accueil déclare également `site-icon.png`, URL stable du PNG 512 px destinée notamment à Google. Les cinq tests Feature ciblés passent (42 assertions); les six SHA-256 HTTP ont été comparés au pack actif et les trois pages publiques de référence déclarent les trois icônes attendues. Aucun import BO n’a été réalisé en préproduction.
 
 ## 2026-11-30 — Simplification BO Favicons remplacée
 
