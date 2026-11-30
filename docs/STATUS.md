@@ -2,7 +2,7 @@
 
 ## 2026-11-30 — Icône du site validée en production
 
-La production conserve ses commits précédents et intègre la release favicon isolée (`1672406`) par la révision de déploiement `e90d5ba`. Les six fichiers actifs persistants de préproduction ont été transférés sans transformation et leurs SHA-256 HTTP correspondent tous. L’accueil, `/restos/paris` et `/resto/wok-grill` répondent 200, déclarent le PNG 512 px stable comme unique favicon d’onglet et gardent l’Apple Touch Icon ainsi que le manifeste. Les tests Feature ciblés sont verts en préproduction; l’installation production sans dépendances de développement n’expose pas `artisan test`.
+La production conserve ses commits précédents et intègre la release favicon isolée (`1672406`) par la révision de déploiement `e90d5ba`, complétée par le correctif de Blade `9df5185`. Les six fichiers actifs persistants de préproduction ont été transférés sans transformation et leurs SHA-256 HTTP correspondent tous. L’accueil, `/restos/paris` et `/resto/wok-grill` répondent 200, déclarent le PNG 512 px stable comme unique favicon d’onglet et gardent l’Apple Touch Icon ainsi que le manifeste. La page Réglages ne manque plus sa vue d’aperçu; aucun nouveau log Laravel ERROR/CRITICAL n’apparaît après le correctif. Les tests Feature ciblés sont verts en préproduction; l’installation production sans dépendances de développement n’expose pas `artisan test`.
 
 ## 2026-11-02 — Protection anti-spam des contributions en préproduction
 

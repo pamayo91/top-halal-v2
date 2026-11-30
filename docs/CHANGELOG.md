@@ -2,6 +2,7 @@
 
 ## 2026-11-30
 
+- Fixed the production settings-page failure by tracking the site-icon preview Blade partial required by Filament.
 - Added one-source site-icon management, persistent active favicon delivery and the 512px-only tab declaration for the Top Halal favicon release.
 
 ## 2026-11-02
