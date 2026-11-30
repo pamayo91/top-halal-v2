@@ -1,5 +1,9 @@
 # Top-Halal V2 — Status
 
+## 2026-11-30 — Favicons : intégration en cours de validation préproduction
+
+Le pack officiel de six icônes est désormais livré avec l’application. Le shell Blade partagé déclare les deux PNG d’onglet, Apple Touch et le manifeste minimal; le service centralisé sert aussi l’ICO actif à /favicon.ico, y compris après remplacement BO malgré le fichier fallback déployé. La section Système > Réglages > Favicons permet un remplacement indépendant, une prévisualisation, un retour sélectif au pack et contrôle contenu, format, dimensions et poids avant sauvegarde. La validation préproduction doit encore utiliser exclusivement le compte administrateur de test, remettre ensuite les six icônes officielles, et rester hors production.
+
 ## 2026-11-26 — Audit public d’ajout restaurant : correction préproduction en cours de validation
 
 L’audit production en lecture seule a retrouvé cinq propositions du même déposant, toutes confirmées puis publiées une fois ; les cinq vérifications sont des liens distincts, chacun rattaché à une proposition, et non des réémissions. Le parcours public ne demande pas de nom : le compte créé après preuve e-mail a donc un nom vide par contrat. La correction préproduction ajoute l’affichage BO de l’e-mail comme libellé de secours et un jeton UUID idempotent par rendu de formulaire afin qu’une reprise identique après réponse perdue ne crée ni deuxième fiche ni e-mail. Les tentatives ultérieures signalées en 504 ne laissent aucune écriture retrouvable dans les données disponibles ; les noms ou heures restent nécessaires pour les identifier historiquement.

@@ -5,10 +5,11 @@ namespace App\Filament\Pages;
 use App\Models\{MediaAsset, Setting};
 use App\Filament\Support\EditorialSidebarFields;
 use App\Services\EditorialSidebar;
-use App\Services\{AdminAudit, AnalyticsSettings, ErrorPageSettings, NearbyCityService};
+use App\Services\{AdminAudit, AnalyticsSettings, ErrorPageSettings, FaviconSettings, NearbyCityService};
 use Closure;
+use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
-use Filament\Forms\Components\{Select, Textarea, TextInput, Toggle};
+use Filament\Forms\Components\{FileUpload, Placeholder, Select, Textarea, TextInput, Toggle};
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
@@ -29,6 +30,7 @@ class SettingsPage extends Page
     {
         $settings = Setting::pluck('value', 'key');
         $analytics = app(AnalyticsSettings::class)->values();
+        $favicons = app(FaviconSettings::class)->values();
 
         $this->form->fill([
             'site_name' => $settings['site_name']['text'] ?? 'Top Halal',
@@ -42,6 +44,7 @@ class SettingsPage extends Page
             'error_404' => $settings[ErrorPageSettings::SETTINGS_KEY] ?? [],
             'analytics_ga4_enabled' => $analytics['enabled'],
             'analytics_ga4_measurement_id' => $analytics['measurement_id'],
+            'favicons' => collect($favicons)->mapWithKeys(fn (array $icon, string $slot) => [$slot => ['upload' => $icon['custom'] ? $icon['path'] : null, 'reset' => false]])->all(),
         ]);
     }
 
@@ -89,6 +92,9 @@ class SettingsPage extends Page
                             'required' => 'Un ID de mesure GA4 valide est requis pour activer Google Analytics.',
                         ]),
                 ]),
+            Section::make('Favicons')
+                ->description('Les six fichiers sont chargés dans le stockage persistant. Les nouveaux fichiers sont prévisualisés avant l’enregistrement ; cochez le retour au pack officiel pour une icône donnée.')
+                ->schema($this->faviconFields()),
             EditorialSidebarFields::section('editorial_sidebar_articles', 'Sidebar éditoriale — Articles')->description('Configuration par défaut des Articles. Les Articles affichent la sidebar sauf override explicite.'),
             EditorialSidebarFields::section('editorial_sidebar_pages', 'Sidebar éditoriale — Pages')->description('Configuration utilisée seulement lorsqu’une Page active explicitement sa sidebar.'),
             Section::make('Page 404')
@@ -118,6 +124,13 @@ class SettingsPage extends Page
         }
 
         unset($data['analytics_ga4_enabled'], $data['analytics_ga4_measurement_id']);
+        $faviconData = (array) ($data['favicons'] ?? []);
+        unset($data['favicons']);
+
+        app(FaviconSettings::class)->save(
+            collect($faviconData)->mapWithKeys(fn (array $icon, string $slot) => [$slot => $icon['upload'] ?? null])->all(),
+            collect($faviconData)->mapWithKeys(fn (array $icon, string $slot) => [$slot => (bool) ($icon['reset'] ?? false)])->all(),
+        );
 
         foreach ($data as $key => $value) {
             $nearbySetting = in_array($key, ['city_nearby_radius_km', 'city_nearby_maximum'], true);
@@ -149,7 +162,37 @@ class SettingsPage extends Page
             ['value' => ['value' => $measurementId], 'group' => 'analytics'],
         );
 
-        app(AdminAudit::class)->record('settings.updated', 'settings', [...array_keys($data), 'analytics_ga4_enabled', 'analytics_ga4_measurement_id']);
+        app(AdminAudit::class)->record('settings.updated', 'settings', [...array_keys($data), 'favicons', 'analytics_ga4_enabled', 'analytics_ga4_measurement_id']);
         Notification::make()->title('Réglages enregistrés')->success()->send();
+    }
+
+    /** @return array<int, mixed> */
+    private function faviconFields(): array
+    {
+        $favicons = app(FaviconSettings::class);
+        $fields = [];
+        foreach (FaviconSettings::SLOTS as $slot => $definition) {
+            $dimensions = $definition['width'] ? $definition['width'].' × '.$definition['height'].' px' : 'ICO multi-résolutions';
+            $fields[] = FileUpload::make("favicons.{$slot}.upload")
+                ->label($definition['label'])
+                ->helperText($definition['usage']." — .{$definition['extension']}, {$dimensions}, 512 Ko maximum.")
+                ->disk('public')->directory('favicon-drafts')->visibility('private')
+                ->acceptedFileTypes([$definition['mime'], $definition['extension'] === 'ico' ? 'image/vnd.microsoft.icon' : 'image/png'])
+                ->maxSize(512)->previewable();
+            $fields[] = Toggle::make("favicons.{$slot}.reset")
+                ->label('Rétablir le visuel du pack officiel pour cette icône');
+            $fields[] = Placeholder::make("favicons.{$slot}.active")
+                ->label('Version active')
+                ->content(function () use ($slot, $definition, $favicons): HtmlString {
+                    $url = e($favicons->url($slot));
+                    $preview = '<img src="'.$url.'" alt="Aperçu actif : '.e($definition['label']).'" style="width:48px;height:48px;object-fit:contain;vertical-align:middle">';
+                    if (in_array($slot, ['tab_16', 'tab_32'], true)) {
+                        $preview .= ' <span style="display:inline-grid;place-items:center;width:40px;height:40px;background:#fff"><img src="'.$url.'" width="16" height="16" alt=""></span>';
+                        $preview .= ' <span style="display:inline-grid;place-items:center;width:40px;height:40px;background:#111827"><img src="'.$url.'" width="32" height="32" alt=""></span>';
+                    }
+                    return new HtmlString($preview);
+                });
+        }
+        return $fields;
     }
 }

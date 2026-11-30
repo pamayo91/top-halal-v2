@@ -1,5 +1,9 @@
 # Architectural & Product Decisions
 
+## 2026-11-30 — D055 — Favicons persistants et versionnés (FAST)
+
+Les six icônes de marque sont livrées dans public/images/favicons comme fallback avec le code. Les remplacements BO sont stockés sur le disque public persistant et référencés par le réglage favicons; ils ne passent pas par la médiathèque éditoriale car ce sont des artefacts de shell global. Le head et le manifeste référencent des URLs checksum immuables, tandis que /favicon.ico est routé explicitement avec no-cache afin de toujours refléter l’ICO actif malgré le bypass Apache habituel des fichiers statiques. Le changement touche le shell global, la route publique et les réglages mais reste borné à ces artefacts : niveau FAST, avec tests Feature et recette BO/public préproduction.
+
 ## 2026-11-26 — D054 — Idempotence de la proposition publique et identité déposant minimale
 
 La proposition publique est une modification **COMPLET** : elle touche à la persistance, aux médias, aux e-mails transactionnels et au contrôle d'identité. Chaque rendu de formulaire porte un UUID aléatoire, unique en base, conservé lors d'une reprise POST. Une nouvelle soumission est donc distincte ; la répétition exacte du même POST après une réponse perdue renvoie seulement à la confirmation initiale, sans deuxième restaurant ni e-mail. Cet UUID ne constitue jamais une preuve d'identité. Une adresse saisie anonymement reste soumise à la vérification par soumission ; seule une session authentifiée prouve l'identité. Lorsqu'aucun nom personnel n'a été demandé, le BO affiche l'e-mail comme libellé de secours sans écrire de faux nom.

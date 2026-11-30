@@ -43,6 +43,10 @@ Les listes affichent les dates métier pertinentes en format français et dans l
 
 Les secrets restent dans `.env`; les réglages V2 ne contiennent que des valeurs non sensibles. La liste des restaurants sépare explicitement les onglets « Restaurants » et « Corbeille ». L’action « Supprimer » de la liste active, des actions en masse ou de la fiche place celle-ci dans la Corbeille (soft delete), la retire des parcours publics et laisse une trace d’audit. Seul l’onglet Corbeille permet de restaurer, supprimer définitivement une ou plusieurs fiches, ou vider toute la Corbeille après confirmation explicite ; ces suppressions sont irréversibles et auditées. Les taxonomies associées à des restaurants ne peuvent pas être supprimées. La liste des utilisateurs propose également une corbeille et une suppression groupée confirmée : elle désactive les comptes `user` sans supprimer leurs demandes ni leur historique, et permet leur restauration. Depuis la Corbeille, une seconde action confirmée peut supprimer définitivement un ou plusieurs comptes et leurs demandes de revendication associées ; cette opération irréversible est auditée. Les comptes administrateurs, y compris le compte connecté, ne sont jamais supprimables par ces actions.
 
+## Favicons
+
+La page « Réglages » comprend une section « Favicons ». Les six emplacements officiels (ICO de compatibilité, PNG d’onglet 16 et 32 px, Apple Touch 180 px, Android 192 et 512 px) exposent leur usage, format, dimensions et version active. Les deux tailles d’onglet sont aussi visibles sur fonds clair et sombre. Chaque fichier peut être remplacé indépendamment, prévisualisé avant la sauvegarde globale ou rétabli individuellement au pack livré. Le serveur vérifie le contenu réel, la taille exacte des PNG, la structure ICO et 512 Ko maximum avant toute modification de la configuration active. Les personnalisations sont dans le disque public persistant, hors du répertoire déployé, et les URLs du head/manifeste sont versionnées par checksum. /favicon.ico est servi par l’application avec la version active et ne peut donc pas rester sur le fallback statique Apache.
+
 ## Non-régression
 
 ## Navigation publique

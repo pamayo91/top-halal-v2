@@ -113,6 +113,10 @@ Use `/opt/alt/php84/usr/bin/php` explicitly for Composer, Artisan, tests, deploy
 
 The simplified restaurant-location release includes a destructive-schema-only migration: it drops the obsolete geocoding/qualification columns but does not alter `address` or any structured address/GPS value. Deploy the code first, run `migrate --force` once, then run the complete preproduction regression gate. Do not run any legacy enrichment, restore or import command as part of this deployment.
 
+## Favicons release
+
+This is a FAST release with no migration or Vite build. Deploy the committed develop revision to preproduction, clear/rebuild application caches and run FaviconSettingsTest with PHP 8.4. Using only the dedicated preproduction test administrator, validate Système > Réglages > Favicons: replace one icon, check its versioned response and the manifest Android icon, reject a wrong-dimension PNG, restore that slot and finally restore the supplied six-file pack. Verify /, one city page and one restaurant page; inspect head uniqueness, MIME types, browser console and network errors. Apache must apply the committed /favicon.ico rewrite before its static-file bypass. Do not deploy to production without separate authorization.
+
 ## GA4 configuration release
 
 This FAST release has no migration, dependency, Vite build or public asset change. Deploy the committed `develop` revision to preproduction, run the targeted `AnalyticsSettingsTest` with PHP 8.4, clear and rebuild application caches, then validate the `/admin/settings` Analytics section using only the dedicated test administrator. Use a synthetic valid Measurement ID only; save, reload, change and disable it, then restore the disabled/empty default state. Confirm on a representative public page that neither Google scripts, requests nor Analytics cookies appear and that the public CSP remains unchanged. Do not deploy this configuration-only release to production without separate authorization.
