@@ -85,7 +85,9 @@ class FaviconSettingsTest extends TestCase
         Storage::fake('public');
         $service = app(FaviconSettings::class);
         $before = $service->values()['android_192']['checksum'];
-        Storage::disk('public')->put('favicon-drafts/wrong-size.png', file_get_contents(public_path('images/favicons/favicon-16x16.png')));
+        $wrongSize = file_get_contents(public_path('images/favicons/favicon-16x16.png'));
+        $wrongSize[19] = chr(17); // PNG IHDR width: 17 × 16, which has no favicon slot.
+        Storage::disk('public')->put('favicon-drafts/wrong-size.png', $wrongSize);
 
         try {
             $service->import(['favicon-drafts/wrong-size.png']);
