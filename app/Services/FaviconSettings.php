@@ -93,7 +93,10 @@ class FaviconSettings
 
     public function syncPublicIco(?array $slots = null): void
     {
-        $slots ??= (array) ((array) (Setting::query()->where('key', self::SETTINGS_KEY)->value('value') ?? []))['slots'];
+        if ($slots === null) {
+            $settings = (array) (Setting::query()->where('key', self::SETTINGS_KEY)->value('value') ?? []);
+            $slots = (array) ($settings['slots'] ?? []);
+        }
         $custom = (array) ($slots['ico'] ?? []);
         $contents = isset($custom['path']) && Storage::disk('public')->exists($custom['path'])
             ? Storage::disk('public')->get($custom['path'])
