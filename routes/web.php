@@ -17,6 +17,7 @@ use App\Http\Controllers\AdminAddressAutocompleteController;
 use App\Http\Controllers\AdminMenuItemOrderController;
 use App\Http\Controllers\{PublicContentController, RobotsController, SitemapController};
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\FaviconController;
 
 Route::get('/', [PublicContentController::class, 'home'])->name('home');
 
@@ -28,6 +29,13 @@ Route::get('/health', function () {
 })->name('health');
 Route::get('/robots.txt', RobotsController::class)->name('robots');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('/favicon.ico', [FaviconController::class, 'ico'])->name('favicons.ico');
+Route::get('/site-icon.png', [FaviconController::class, 'siteIcon'])->name('favicons.site-icon');
+Route::get('/site.webmanifest', [FaviconController::class, 'manifest'])->name('favicons.manifest');
+Route::get('/_assets/favicon/{slot}/{version}', [FaviconController::class, 'show'])
+    ->whereIn('slot', array_keys(\App\Services\FaviconSettings::SLOTS))
+    ->where('version', '[a-f0-9]{64}')
+    ->name('favicons.show');
 Route::get('/media/{asset}/v/{version}/{width?}', [MediaController::class, 'show'])->whereNumber('asset')->where('version', '[a-f0-9]{64}')->whereNumber('width')->name('media.show');
 Route::get('/media/{asset}/{width?}', [MediaController::class, 'legacy'])->whereNumber('asset')->whereNumber('width')->name('media.legacy');
 Route::post('/sortie', RestaurantOutboundController::class)->name('restaurants.outbound');
