@@ -1,5 +1,9 @@
 # Top-Halal V2 — Status
 
+## 2026-11-30 — Simplification BO Favicons en cours de validation préproduction
+
+Les six fichiers actifs doivent être initialisés dans le disque persistant par la commande favicons:sync-ico sans modification d’octets, afin qu’un futur déploiement ne rétablisse pas des fichiers du dépôt sur un remplacement BO. La section Système > Réglages > Favicons devient un aperçu compact, un détail replié et une modale d’import multi-fichier identifiée par contenu/dimensions. Les SHA-256 publics avant/après doivent rester identiques pour cette mise en place initiale; la recette BO doit se terminer sans import pour conserver les six actifs.
+
 ## 2026-11-30 — Pack favicon original rétabli en préproduction
 
 Les six fichiers fournis par le propriétaire sont de nouveau les fichiers actifs, sans transformation : ICO, PNG 16/32, Apple Touch et Android 192/512. Le réglage persistant favicons était absent, donc aucune surcouche BO n’était active; la synchronisation du fichier ICO public utilise désormais le fichier original. Les scripts de génération et de comparaison de variantes créées pendant la correction précédente ont été retirés. La vérification HTTP compare les SHA-256 des réponses aux fichiers source et le contrôle Firefox profil vierge reste dépendant de l’automatisation de navigateur disponible.

@@ -12,6 +12,7 @@ class SyncFaviconIcoCommand extends Command
 
     public function handle(FaviconSettings $favicons): int
     {
+        $favicons->ensurePersistentDefaults();
         $favicons->syncPublicIco();
         $this->components->info('ICO public synchronisé.');
 

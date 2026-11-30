@@ -1,5 +1,9 @@
 # Architectural & Product Decisions
 
+## 2026-11-30 — D058 — Favicons persistants avec import compact (FAST)
+
+Les six fichiers actuellement actifs sont copiés une seule fois dans le stockage persistant et associés au réglage favicons; une référence déjà valide n’est jamais remplacée par un déploiement. Le BO remplace six dépôts indépendants et la restauration par une seule action d’import de un à six fichiers, identifiés sur leur contenu et leurs dimensions. Les fichiers non soumis conservent exactement leur référence existante. Le changement est FAST : stockage global, réglage et page Filament, sans changement de contrat public.
+
 ## 2026-11-30 — D057 — Pack favicon fourni préservé octet pour octet (FAST)
 
 Le pack de six fichiers remis par le propriétaire remplace les variantes graphiques précédentes sans conversion ni régénération. Les six actifs par défaut sont copiés tels quels; une absence de réglage favicons signifie explicitement ce pack. Les mécanismes existants de remplacement individuel, restauration et synchronisation du fichier ICO restent inchangés. La validation porte sur les dimensions décodées et les SHA-256 réellement téléchargés depuis la préproduction.

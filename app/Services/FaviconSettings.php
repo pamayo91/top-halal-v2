@@ -45,6 +45,40 @@ class FaviconSettings
         });
     }
 
+    /**
+     * Copies each currently active default file into persistent storage once.
+     * Existing valid BO replacements are never overwritten.
+     *
+     * @return array<string, array{path: string, checksum: string, bytes: int}>
+     */
+    public function ensurePersistentDefaults(): array
+    {
+        $stored = (array) (Setting::query()->where('key', self::SETTINGS_KEY)->value('value') ?? []);
+        $slots = (array) ($stored['slots'] ?? []);
+        $disk = Storage::disk('public');
+        $changed = false;
+
+        foreach (self::SLOTS as $slot => $definition) {
+            if (isset($slots[$slot]['path']) && $disk->exists($slots[$slot]['path'])) continue;
+
+            $source = $slot === 'ico'
+                ? public_path('favicon.ico')
+                : public_path('images/favicons/'.$definition['default']);
+            $contents = file_get_contents($source);
+            $checksum = hash('sha256', $contents);
+            $path = 'favicons/'.$checksum.'.'.$definition['extension'];
+            if (! $disk->exists($path)) $disk->put($path, $contents);
+            $slots[$slot] = ['path' => $path, 'checksum' => $checksum, 'bytes' => strlen($contents)];
+            $changed = true;
+        }
+
+        if ($changed || ! Setting::query()->where('key', self::SETTINGS_KEY)->exists()) {
+            Setting::updateOrCreate(['key' => self::SETTINGS_KEY], ['group' => 'general', 'value' => ['slots' => $slots]]);
+        }
+
+        return $slots;
+    }
+
     public function url(string $slot): string
     {
         $value = $this->values()[$slot] ?? abort(404);
@@ -66,8 +100,7 @@ class FaviconSettings
     /** @param array<string, ?string> $uploads @param array<string, bool> $resets */
     public function save(array $uploads, array $resets): void
     {
-        $current = (array) (Setting::query()->where('key', self::SETTINGS_KEY)->value('value') ?? []);
-        $slots = (array) ($current['slots'] ?? []);
+        $slots = $this->ensurePersistentDefaults();
         $disk = Storage::disk('public');
 
         foreach (self::SLOTS as $slot => $definition) {
@@ -87,6 +120,31 @@ class FaviconSettings
 
         $this->syncPublicIco($slots);
         Setting::updateOrCreate(['key' => self::SETTINGS_KEY], ['group' => 'general', 'value' => ['slots' => $slots]]);
+    }
+
+    /** @param array<int, string> $paths */
+    public function import(array $paths): void
+    {
+        if (count($paths) < 1 || count($paths) > count(self::SLOTS)) {
+            throw ValidationException::withMessages(['files' => 'Importez de un à six fichiers.']);
+        }
+
+        $uploads = [];
+        foreach ($paths as $path) {
+            $slot = $this->slotForUpload($path);
+            if (isset($uploads[$slot])) {
+                throw ValidationException::withMessages(['files' => 'Un seul fichier est accepté pour « '.self::SLOTS[$slot]['label'].' ».']);
+            }
+            $uploads[$slot] = $path;
+        }
+
+        $this->save($uploads, []);
+    }
+
+    /** @param array<int, string> $paths @return array<int, string> */
+    public function plannedImports(array $paths): array
+    {
+        return collect($paths)->map(fn (string $path): string => self::SLOTS[$this->slotForUpload($path)]['label'])->values()->all();
     }
 
     public function forget(): void { Cache::forget(self::CACHE_KEY); }
@@ -125,6 +183,22 @@ class FaviconSettings
         }
 
         return ['contents' => $contents];
+    }
+
+    private function slotForUpload(string $path): string
+    {
+        $contents = Storage::disk('public')->get($path);
+        if ($this->isValidIco($contents)) return 'ico';
+
+        $info = @getimagesizefromstring($contents);
+        if ($info !== false && $info[2] === IMAGETYPE_PNG) {
+            foreach (self::SLOTS as $slot => $definition) {
+                if ($definition['extension'] === 'png' && $definition['width'] === $info[0] && $definition['height'] === $info[1]) return $slot;
+            }
+            throw ValidationException::withMessages(['files' => "Le PNG importé mesure {$info[0]} × {$info[1]} px : aucune icône ne correspond à ces dimensions."]);
+        }
+
+        throw ValidationException::withMessages(['files' => 'Chaque fichier doit être un PNG aux dimensions prévues ou une véritable icône ICO.']);
     }
 
     private function isValidIco(string $contents): bool
