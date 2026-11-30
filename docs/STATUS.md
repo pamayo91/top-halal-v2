@@ -1,5 +1,9 @@
 # Top-Halal V2 — Status
 
+## 2026-11-30 — Correction de netteté favicon livrée en préproduction
+
+Les PNG d’onglet et l’ICO actif utilisent le nouveau motif simplifié. Les URLs versionnées du head référencent les PNG actifs; le manifeste Android reste inchangé. Sur cet hébergement, Apache sert directement l’extension ICO : le réglage favicon synchronise donc aussi le fichier public à chaque sauvegarde ou retour au pack, et la commande favicons:sync-ico est exécutée à chaque déploiement pour préserver un override persistant. Les tests Feature ciblés sont verts (4 tests, 32 assertions). Le contrôle Firefox dans un profil vierge reste à effectuer : l’automatisation de la fenêtre Firefox est actuellement bloquée par la politique d’URL de l’environnement; le test Playwright Filament reste aussi non exécuté faute de runtime Node disponible.
+
 ## 2026-11-30 — Favicons : intégration en cours de validation préproduction
 
 La correction de lisibilité des onglets remplace seulement les variantes de base 16/32 px et les entrées 16/32/48 de l’ICO. L’ancien emblème détaillé réduisait ses filets et losanges à des pixels flous; le nouveau motif est construit directement à sa taille finale avec étoile vert foncé, contour or continu et minaret ivoire élargi. Les Apple Touch et Android restent inchangés. La validation préproduction doit confirmer les URLs versionnées et le choix réel de Firefox dans un profil vierge lorsque disponible.
