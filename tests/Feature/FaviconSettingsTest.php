@@ -46,7 +46,7 @@ class FaviconSettingsTest extends TestCase
         $response = $this->get($service->url('tab_16'))->assertOk()->assertHeader('Content-Type', 'image/png');
         $this->assertTrue($response->headers->hasCacheControlDirective('public'));
         $this->assertTrue($response->headers->hasCacheControlDirective('immutable'));
-        $this->assertSame(31536000, $response->headers->getCacheControlDirective('max-age'));
+        $this->assertSame('31536000', $response->headers->getCacheControlDirective('max-age'));
 
         $service->save([], ['tab_16' => true]);
 
