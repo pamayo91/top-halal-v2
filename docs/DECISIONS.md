@@ -1,5 +1,9 @@
 # Architectural & Product Decisions
 
+## 2026-11-30 — D059 — Une source 512 px pour l’icône du site (FAST)
+
+La gestion BO ne présente qu’une icône de site source : un PNG 512 × 512. Les six artefacts déjà actifs sont d’abord conservés à l’identique dans le stockage persistant; aucun déploiement ne les régénère. Après un nouvel enregistrement seulement, le PNG original est conservé comme 512 px et les tailles 16/32/180/192 ainsi que l’ICO 16/32/48 sont préparés puis activés ensemble. Une URL PNG stable 512 px complète les URLs checksum du head pour la découverte par les moteurs. Cette évolution reste FAST : elle modifie un réglage global et son mécanisme de média, avec tests Feature et recette préproduction ciblée.
+
 ## 2026-11-30 — D058 — Favicons persistants avec import compact (FAST)
 
 Les six fichiers actuellement actifs sont copiés une seule fois dans le stockage persistant et associés au réglage favicons; une référence déjà valide n’est jamais remplacée par un déploiement. Le BO remplace six dépôts indépendants et la restauration par une seule action d’import de un à six fichiers, identifiés sur leur contenu et leurs dimensions. Les fichiers non soumis conservent exactement leur référence existante. Le changement est FAST : stockage global, réglage et page Filament, sans changement de contrat public.

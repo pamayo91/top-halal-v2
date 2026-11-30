@@ -1,6 +1,10 @@
 # Top-Halal V2 — Status
 
-## 2026-11-30 — Simplification BO Favicons en cours de validation préproduction
+## 2026-11-30 — Icône du site unique en cours de validation préproduction
+
+La section Système > Réglages > Icône du site ne présente que l’aperçu actif et l’action « Changer l’icône ». Au déploiement, les six fichiers publics existants restent strictement inchangés et leur référence persistante est idempotente. Seul l’enregistrement ultérieur d’un PNG 512 × 512 valide conserve ce fichier source puis génère et active ensemble les PNG 16/32/180/192 et l’ICO 16/32/48. L’accueil déclare également `site-icon.png`, URL stable du PNG 512 px destinée notamment à Google. La validation préproduction doit s’achever sans import BO afin de préserver le pack actif.
+
+## 2026-11-30 — Simplification BO Favicons remplacée
 
 Les six fichiers actifs doivent être initialisés dans le disque persistant par la commande favicons:sync-ico sans modification d’octets, afin qu’un futur déploiement ne rétablisse pas des fichiers du dépôt sur un remplacement BO. La section Système > Réglages > Favicons devient un aperçu compact, un détail replié et une modale d’import multi-fichier identifiée par contenu/dimensions. Les SHA-256 publics avant/après doivent rester identiques pour cette mise en place initiale; la recette BO doit se terminer sans import pour conserver les six actifs.
 

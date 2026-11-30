@@ -7,13 +7,11 @@ use App\Filament\Support\EditorialSidebarFields;
 use App\Services\EditorialSidebar;
 use App\Services\{AdminAudit, AnalyticsSettings, ErrorPageSettings, FaviconSettings, NearbyCityService};
 use Closure;
-use Illuminate\Validation\ValidationException;
 use Filament\Actions\Action;
 use Filament\Forms\Components\{FileUpload, Placeholder, Select, Textarea, TextInput, Toggle};
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\{Actions, Section};
-use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class SettingsPage extends Page
@@ -91,44 +89,29 @@ class SettingsPage extends Page
                             'required' => 'Un ID de mesure GA4 valide est requis pour activer Google Analytics.',
                         ]),
                 ]),
-            Section::make('Favicons')
-                ->description('Les six fichiers actifs sont conservés dans le stockage persistant. Importez un ou plusieurs fichiers seulement lorsque vous souhaitez les remplacer.')
+            Section::make('Icône du site')
                 ->schema([
                     Placeholder::make('favicon_summary')
                         ->hiddenLabel()
-                        ->content(fn () => view('filament.favicon-summary', ['favicons' => app(FaviconSettings::class)->values()])),
+                        ->content(fn () => view('filament.favicon-summary', ['iconUrl' => app(FaviconSettings::class)->url('android_512')])),
                     Actions::make([
-                        Action::make('importFavicons')
-                            ->label('Importer des icônes')
+                        Action::make('changeSiteIcon')
+                            ->label('Changer l’icône')
                             ->icon('heroicon-o-arrow-up-tray')
-                            ->modalHeading('Importer des icônes')
-                            ->modalDescription('Déposez de un à six fichiers. Les PNG sont identifiés par leurs dimensions réelles et l’ICO par son contenu.')
+                            ->modalHeading('Changer l’icône')
                             ->modalSubmitActionLabel('Enregistrer')
                             ->modalCancelActionLabel('Annuler')
                             ->form([
-                                FileUpload::make('files')
-                                    ->label('Fichiers')
+                                FileUpload::make('icon')
+                                    ->label('PNG carré 512 × 512 px')
                                     ->disk('public')->directory('favicon-drafts')->visibility('private')
-                                    ->multiple()->minFiles(1)->maxFiles(6)->required()
-                                    ->acceptedFileTypes(['image/png', 'image/x-icon', 'image/vnd.microsoft.icon'])
-                                    ->maxSize(512)
-                                    ->live(),
-                                Placeholder::make('planned')
-                                    ->label('Remplacements prévus')
-                                    ->content(function (Get $get): string {
-                                        $files = array_values(array_filter((array) $get('files')));
-                                        if ($files === []) return 'Sélectionnez un ou plusieurs fichiers.';
-                                        try {
-                                            return implode(' · ', app(FaviconSettings::class)->plannedImports($files));
-                                        } catch (ValidationException $exception) {
-                                            return implode(' ', $exception->errors()['files'] ?? ['Fichier non reconnu.']);
-                                        }
-                                    }),
+                                    ->acceptedFileTypes(['image/png'])->maxSize(2048)->required()
+                                    ->helperText('Ce fichier remplacera toutes les icônes du site.'),
                             ])
                             ->action(function (array $data): void {
-                                app(FaviconSettings::class)->import(array_values((array) ($data['files'] ?? [])));
-                                app(AdminAudit::class)->record('settings.favicons.imported', 'favicons');
-                                Notification::make()->title('Icônes enregistrées')->success()->send();
+                                app(FaviconSettings::class)->replaceSiteIcon($data['icon']);
+                                app(AdminAudit::class)->record('settings.site_icon.changed', 'favicons');
+                                Notification::make()->title('Icône enregistrée')->success()->send();
                             }),
                     ]),
                 ]),

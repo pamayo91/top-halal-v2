@@ -30,6 +30,7 @@ Route::get('/health', function () {
 Route::get('/robots.txt', RobotsController::class)->name('robots');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/favicon.ico', [FaviconController::class, 'ico'])->name('favicons.ico');
+Route::get('/site-icon.png', [FaviconController::class, 'siteIcon'])->name('favicons.site-icon');
 Route::get('/site.webmanifest', [FaviconController::class, 'manifest'])->name('favicons.manifest');
 Route::get('/_assets/favicon/{slot}/{version}', [FaviconController::class, 'show'])
     ->whereIn('slot', array_keys(\App\Services\FaviconSettings::SLOTS))
