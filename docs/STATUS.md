@@ -1,8 +1,8 @@
 # Top-Halal V2 — Status
 
-## 2026-11-30 — Icône du site en cours de promotion production
+## 2026-11-30 — Icône du site validée en production
 
-La préproduction active est en révision `2600a42` et déclare uniquement le PNG 512 px stable comme favicon d’onglet. La promotion isole exclusivement le chantier favicon depuis la révision production `a09eae5`; les six fichiers actifs persistants sont sauvegardés, transférés sans transformation et vérifiés par SHA-256 avant la bascule.
+La production conserve ses commits précédents et intègre la release favicon isolée (`1672406`) par la révision de déploiement `e90d5ba`. Les six fichiers actifs persistants de préproduction ont été transférés sans transformation et leurs SHA-256 HTTP correspondent tous. L’accueil, `/restos/paris` et `/resto/wok-grill` répondent 200, déclarent le PNG 512 px stable comme unique favicon d’onglet et gardent l’Apple Touch Icon ainsi que le manifeste. Les tests Feature ciblés sont verts en préproduction; l’installation production sans dépendances de développement n’expose pas `artisan test`.
 
 ## 2026-11-02 — Protection anti-spam des contributions en préproduction
 
