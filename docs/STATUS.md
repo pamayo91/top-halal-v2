@@ -2,6 +2,8 @@
 
 ## 2026-11-30 — Favicons : intégration en cours de validation préproduction
 
+La correction de lisibilité des onglets remplace seulement les variantes de base 16/32 px et les entrées 16/32/48 de l’ICO. L’ancien emblème détaillé réduisait ses filets et losanges à des pixels flous; le nouveau motif est construit directement à sa taille finale avec étoile vert foncé, contour or continu et minaret ivoire élargi. Les Apple Touch et Android restent inchangés. La validation préproduction doit confirmer les URLs versionnées et le choix réel de Firefox dans un profil vierge lorsque disponible.
+
 Le pack officiel de six icônes est désormais livré avec l’application. Le shell Blade partagé déclare les deux PNG d’onglet, Apple Touch et le manifeste minimal; le service centralisé sert aussi l’ICO actif à /favicon.ico, y compris après remplacement BO malgré le fichier fallback déployé. La section Système > Réglages > Favicons permet un remplacement indépendant, une prévisualisation, un retour sélectif au pack et contrôle contenu, format, dimensions et poids avant sauvegarde. La validation préproduction doit encore utiliser exclusivement le compte administrateur de test, remettre ensuite les six icônes officielles, et rester hors production.
 
 ## 2026-11-26 — Audit public d’ajout restaurant : correction préproduction en cours de validation

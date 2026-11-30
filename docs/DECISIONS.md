@@ -1,5 +1,9 @@
 # Architectural & Product Decisions
 
+## 2026-11-30 — D056 — Icône d’onglet simplifiée par taille (FAST)
+
+Les PNG d’onglet et les trois résolutions ICO utilisent une silhouette dédiée, générée de façon déterministe à la taille finale, au lieu de réduire l’emblème détaillé. Le motif conserve vert foncé, or et ivoire mais supprime les détails non lisibles; une marge transparente d’un pixel est conservée à 16 px. Les icônes Apple et Android ne changent pas. C’est une correction visuelle du shell global de niveau FAST : tests ciblés, vérification réelle navigateur et déploiement préproduction uniquement.
+
 ## 2026-11-30 — D055 — Favicons persistants et versionnés (FAST)
 
 Les six icônes de marque sont livrées dans public/images/favicons comme fallback avec le code. Les remplacements BO sont stockés sur le disque public persistant et référencés par le réglage favicons; ils ne passent pas par la médiathèque éditoriale car ce sont des artefacts de shell global. Le head et le manifeste référencent des URLs checksum immuables, tandis que /favicon.ico est routé explicitement avec no-cache afin de toujours refléter l’ICO actif malgré le bypass Apache habituel des fichiers statiques. Le changement touche le shell global, la route publique et les réglages mais reste borné à ces artefacts : niveau FAST, avec tests Feature et recette BO/public préproduction.

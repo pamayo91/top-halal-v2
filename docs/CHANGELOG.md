@@ -2,6 +2,7 @@
 
 ## 2026-11-30
 
+- Replaced the tab favicon artwork with dedicated crisp 16 px, 32 px and ICO 48 px variants; Apple and Android artwork is unchanged.
 - Added the official six-file Top Halal favicon pack, shared public-head declarations and a minimal versioned web manifest.
 - Added persistent, validated per-icon favicon management under Filament settings, including official-pack restoration and cache-safe active delivery.
 
