@@ -1,5 +1,9 @@
 # Architectural & Product Decisions
 
+## 2026-11-30 — D054 — Icône de site persistante (FAST)
+
+Les six artefacts favicon sont stockés de façon persistante et l’état actuellement actif est la source de vérité au déploiement. Le BO accepte un PNG 512 × 512 comme source, conserve ce fichier et génère les déclinaisons nécessaires de manière atomique. En préproduction, le head déclare uniquement l’URL stable du PNG 512 px comme icône d’onglet; Apple Touch, manifeste et ICO conservent leurs contrats dédiés. La promotion production transporte les six fichiers actifs et leurs références sans les régénérer.
+
 ## 2026-11-02 — D053 — Défense anti-spam des vérifications de contribution
 
 Les soumissions anonymes qui demandent une vérification e-mail de contribution sont protégées avant écriture par le honeypot existant, un jeton chiffré émis au GET avec délai minimal, des quotas IP/e-mail à clés HMAC et une empreinte unique de la vérification pending. L’empreinte comprend type, cible, e-mail normalisé et payload utile; la contrainte unique BDD est le rempart concurrent. Un duplicate pending ne crée ni token, ni journal de livraison, ni job, ni e-mail. Les comptes authentifiés ou détenteurs d’une preuve d’identité gardent leur flux direct sans vérification e-mail. Le renvoi explicite d’un lien expiré reste un flux séparé et limité par objet/IP.

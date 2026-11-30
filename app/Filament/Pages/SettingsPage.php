@@ -5,13 +5,13 @@ namespace App\Filament\Pages;
 use App\Models\{MediaAsset, Setting};
 use App\Filament\Support\EditorialSidebarFields;
 use App\Services\EditorialSidebar;
-use App\Services\{AdminAudit, AnalyticsSettings, ErrorPageSettings, NearbyCityService};
+use App\Services\{AdminAudit, AnalyticsSettings, ErrorPageSettings, FaviconSettings, NearbyCityService};
 use Closure;
-use Illuminate\Validation\ValidationException;
-use Filament\Forms\Components\{Select, Textarea, TextInput, Toggle};
+use Filament\Actions\Action;
+use Filament\Forms\Components\{FileUpload, Placeholder, Select, Textarea, TextInput, Toggle};
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\{Actions, Section};
 use Filament\Schemas\Schema;
 
 class SettingsPage extends Page
@@ -89,6 +89,32 @@ class SettingsPage extends Page
                             'required' => 'Un ID de mesure GA4 valide est requis pour activer Google Analytics.',
                         ]),
                 ]),
+            Section::make('Icône du site')
+                ->schema([
+                    Placeholder::make('favicon_summary')
+                        ->hiddenLabel()
+                        ->content(fn () => view('filament.favicon-summary', ['iconUrl' => app(FaviconSettings::class)->url('android_512')])),
+                    Actions::make([
+                        Action::make('changeSiteIcon')
+                            ->label('Changer l’icône')
+                            ->icon('heroicon-o-arrow-up-tray')
+                            ->modalHeading('Changer l’icône')
+                            ->modalSubmitActionLabel('Enregistrer')
+                            ->modalCancelActionLabel('Annuler')
+                            ->form([
+                                FileUpload::make('icon')
+                                    ->label('PNG carré 512 × 512 px')
+                                    ->disk('public')->directory('favicon-drafts')->visibility('private')
+                                    ->acceptedFileTypes(['image/png'])->maxSize(2048)->required()
+                                    ->helperText('Ce fichier remplacera toutes les icônes du site.'),
+                            ])
+                            ->action(function (array $data): void {
+                                app(FaviconSettings::class)->replaceSiteIcon($data['icon']);
+                                app(AdminAudit::class)->record('settings.site_icon.changed', 'favicons');
+                                Notification::make()->title('Icône enregistrée')->success()->send();
+                            }),
+                    ]),
+                ]),
             EditorialSidebarFields::section('editorial_sidebar_articles', 'Sidebar éditoriale — Articles')->description('Configuration par défaut des Articles. Les Articles affichent la sidebar sauf override explicite.'),
             EditorialSidebarFields::section('editorial_sidebar_pages', 'Sidebar éditoriale — Pages')->description('Configuration utilisée seulement lorsqu’une Page active explicitement sa sidebar.'),
             Section::make('Page 404')
@@ -118,7 +144,6 @@ class SettingsPage extends Page
         }
 
         unset($data['analytics_ga4_enabled'], $data['analytics_ga4_measurement_id']);
-
         foreach ($data as $key => $value) {
             $nearbySetting = in_array($key, ['city_nearby_radius_km', 'city_nearby_maximum'], true);
             $sidebarSetting = in_array($key, ['editorial_sidebar_articles', 'editorial_sidebar_pages'], true);

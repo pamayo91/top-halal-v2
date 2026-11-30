@@ -200,3 +200,7 @@ Keep this daily preproduction Cron entry alongside the queue-worker Cron. It del
 ```
 
 Audit a pending purge without deletion using `artisan emails:purge-delivery-logs --days=60 --dry-run`.
+
+## Favicon production release
+
+This is a FAST production release. Before the code switch, save the production revision, its `favicons` setting, its persistent favicon files and physical `public/favicon.ico`. Copy the six active preproduction storage files byte-for-byte and set the production `favicons` references to those checksums only after the favicon code is deployed. Synchronize the physical ICO, clear/rebuild caches, run `FaviconSettingsTest` using PHP 8.4, then verify the home page, `/restos/paris` and a published restaurant directly in production. Compare HTTP status, MIME, dimensions and SHA-256 for `site-icon.png`, `/favicon.ico`, Apple Touch and the manifest assets with the preproduction reference. Use the dedicated preproduction test account only for any authenticated validation; do not alter the production icon during the read-only BO check.

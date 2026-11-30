@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30
+
+- Added one-source site-icon management, persistent active favicon delivery and the 512px-only tab declaration for the Top Halal favicon release.
+
 ## 2026-11-02
 
 - Contributions : protection anti-spam commune des vérifications anonymes (avis, commentaires, signalements) avec délai signé, honeypot, limites HMAC IP/e-mail et déduplication atomique pending ; un rejet ne crée ni vérification, contribution, Delivery Log, job ni e-mail, tandis que le renvoi de lien expiré reste opérationnel.

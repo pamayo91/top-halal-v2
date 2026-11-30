@@ -1,5 +1,9 @@
 # Top-Halal V2 — Status
 
+## 2026-11-30 — Icône du site en cours de promotion production
+
+La préproduction active est en révision `2600a42` et déclare uniquement le PNG 512 px stable comme favicon d’onglet. La promotion isole exclusivement le chantier favicon depuis la révision production `a09eae5`; les six fichiers actifs persistants sont sauvegardés, transférés sans transformation et vérifiés par SHA-256 avant la bascule.
+
 ## 2026-11-02 — Protection anti-spam des contributions en préproduction
 
 Les avis, commentaires et signalements anonymes partagent maintenant un délai GET/POST signé, le honeypot existant, des limites IP/e-mail à clés HMAC et une empreinte unique atomique de vérification pending. Un POST initial répété ne crée ni nouvelle vérification, ni contribution, ni Delivery Log, ni job, ni e-mail ; le renvoi explicite d’un lien expiré reste distinct. La recette SMTP contrôlée préproduction a créé une seule vérification et un seul e-mail `sent`, effectivement reçu dans la Maildir de recette; queue et `failed_jobs` sont vides. La production reste inchangée en attente d’autorisation distincte.
