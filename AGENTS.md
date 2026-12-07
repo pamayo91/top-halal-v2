@@ -71,6 +71,7 @@ Every completed feature requires appropriate automated tests.
 - Never repair data artificially, rerun a global migration, recreate relations/media, or change a valid fixture merely to make a regression test pass. Diagnose and correct the root cause in code first; restore data only afterwards when necessary.
 - When executed, the regression suite protects the existing application as well as the changed feature. It is never optional for a change classified COMPLET merely because it appears isolated.
 - After a root-cause correction on COMPLET work, rerun the complete regression suite. Inspect the complete Git diff before every functional commit; explain any unrelated or large change and verify that no secret, `.env`, or unintended deletion is staged.
+- The non-destructive structural HTTP SEO gate (`composer test:seo-structural`) is mandatory immediately before every production promotion, whatever the change level, and immediately after each production deployment. It must test the deployed public host, not only Laravel's in-process test kernel.
 
 ## Documentation rules
 Documentation is part of the deliverable.

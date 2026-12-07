@@ -1,5 +1,11 @@
 # Architectural & Product Decisions
 
+## 2026-12-07 — D060 — Normalisation front-controller et gate SEO HTTP réelle (COMPLET)
+
+Une requête publique explicite vers `/index.php` créait une seconde arborescence indexable parce que Symfony utilisait le script demandé comme base d’URL. La correction est volontairement bicouche : Apache identifie seulement la ligne `THE_REQUEST` reçue du client et redirige les GET/HEAD vers l’origine HTTPS connue en une seule étape ; le middleware Laravel placé avant les redirects historiques couvre tout contournement Apache, protège la génération d’URL et refuse les méthodes non sûres par 404 sans rediriger ni rejouer leur payload. Le sous-domaine `www` est ramené vers l’hôte production unique sans construire une Location depuis un Host non fiable. Le rayon global, les réécritures, canonical, sitemap, robots et toutes les familles publiques rendent ce changement COMPLET.
+
+La gate `composer test:seo-structural` est un contrôle HTTP public déployé, complémentaire aux tests Feature/Playwright et à `composer test:regression`. Elle est obligatoire avant chaque promotion production, indépendamment du niveau du changement, puis immédiatement après chaque déploiement production. Les variantes URL encodées, de casse, de slash et de pagination constatées durant l’incident restent P1/P2 explicitement hors de cette correction et sont signalées sans être masquées par une normalisation opportuniste.
+
 ## 2026-11-30 — D059 — Une source 512 px pour l’icône du site (FAST)
 
 La gestion BO ne présente qu’une icône de site source : un PNG 512 × 512. Les six artefacts déjà actifs sont d’abord conservés à l’identique dans le stockage persistant; aucun déploiement ne les régénère. Après un nouvel enregistrement seulement, le PNG original est conservé comme 512 px et les tailles 16/32/180/192 ainsi que l’ICO 16/32/48 sont préparés puis activés ensemble. Une URL PNG stable 512 px complète les URLs checksum du head pour la découverte par les moteurs. Cette évolution reste FAST : elle modifie un réglage global et son mécanisme de média, avec tests Feature et recette préproduction ciblée.

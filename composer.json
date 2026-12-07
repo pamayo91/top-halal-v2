@@ -52,6 +52,9 @@
         "test:regression": [
             "powershell -ExecutionPolicy Bypass -File scripts/test-regression-preprod.ps1"
         ],
+        "test:seo-structural": [
+            "powershell -ExecutionPolicy Bypass -File scripts/test-seo-structural.ps1"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
