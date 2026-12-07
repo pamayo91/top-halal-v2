@@ -1,5 +1,11 @@
 # Top-Halal V2 — Status
 
+## 2026-12-07 — Incident P0 `/index.php` corrigé et validé en production
+
+La production est passée de `9df5185` à la promotion P0 isolée `7aa9f96`, sans migration, import, restauration, réglage SEO individuel ni donnée métier. La baseline HTTP échouait sur 114 écarts structurels ; après déploiement, la gate HTTP réelle est verte sur 14 familles et 8 374 URLs du sitemap. Les requêtes clientes `/index.php` et `www` ont désormais un unique 301 vers `https://top-halal.fr`, y compris pour GET/HEAD et Googlebot déclaré ; POST/PUT sur une URL préfixée retournent 404 sans `Location`. Le crawl comparatif officiel/parasite converge sur les mêmes 30 URLs propres, sans lien interne parasite. Le snapshot `be80d1d3-a2af-4093-b021-1be25209c82f` est intact, les logs Laravel récents sont sans erreur, et les surfaces publiques, BO, Filament/Livewire, scheduler et queue ont été contrôlés sans écriture métier.
+
+Le backup pré-bascule est conservé hors docroot dans `top-halal-v2-prod-backups/p0-index-php-20261207T094432Z`; le favicon persistant préexistant est la seule modification locale restante. Les alertes P1/P2 (URL encodée, casse, doubles slash et pagination) restent visibles et volontairement hors de cette release.
+
 ## 2026-11-26 — Audit public d’ajout restaurant : correction préproduction en cours de validation
 
 L’audit production en lecture seule a retrouvé cinq propositions du même déposant, toutes confirmées puis publiées une fois ; les cinq vérifications sont des liens distincts, chacun rattaché à une proposition, et non des réémissions. Le parcours public ne demande pas de nom : le compte créé après preuve e-mail a donc un nom vide par contrat. La correction préproduction ajoute l’affichage BO de l’e-mail comme libellé de secours et un jeton UUID idempotent par rendu de formulaire afin qu’une reprise identique après réponse perdue ne crée ni deuxième fiche ni e-mail. Les tentatives ultérieures signalées en 504 ne laissent aucune écriture retrouvable dans les données disponibles ; les noms ou heures restent nécessaires pour les identifier historiquement.

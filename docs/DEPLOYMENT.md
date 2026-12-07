@@ -25,6 +25,8 @@ If a future authorised production deployment of this isolated release must be ro
 
 The audited production checkout is detached at `9df5185725b3ac751d39a952d16c01dfe4b09315`, whereas validated preproduction is `65fd63a46045a58d97ee0d500b8e4611ae5ec460`. Do **not** merge `develop` or reset the production checkout. After explicit production authorisation only, create a dedicated branch from that exact production SHA and cherry-pick, in order, `ae34867` (`fix(seo): canonicalize direct front controller URLs`) and `65fd63a` (`test(seo): isolate front controller rewrite sentinel`) with `-x`. Inspect every conflict and the resulting full diff; no other `develop` commit is a dependency of this P0 correction. Before touching the checkout, record its SHA and `.htaccess` SHA-256, capture the production regression snapshot, then deploy the reviewed branch without migration or data operation, clear/rebuild caches, and run the structural gate immediately. The rollback is the inverse, isolated revert of those two cherry-picks followed by the same public checks.
 
+Execution completed on 2026-12-07: the isolated promotion was deployed as `7aa9f96` after a backup outside docroot and snapshot `be80d1d3-a2af-4093-b021-1be25209c82f`. The post-deployment structural gate and comparative crawl passed; no migration or business-data operation was run. The emergency rollback remains a detached checkout of `9df5185` (or isolated reverts of the promotion commits), cache refresh and immediate public gate, while preserving the persistent favicon artifact.
+
 ## Git Strategy
 - Remote repository: private GitHub repository at `git@github.com:pamayo91/top-halal-v2.git`.
 - Codex workstation remote URL: `git@github-tophalal-codex:pamayo91/top-halal-v2.git`.
