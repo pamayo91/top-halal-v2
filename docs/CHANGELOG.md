@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07
+
+- Corrected structural SEO canonicalisation for explicit `/index.php` requests through Apache `THE_REQUEST` rules and a Laravel defense in depth; unsafe prefixed requests now stop at 404 without payload replay.
+- Canonicalized the production `www` alias and added the deployed HTTP structural SEO gate, Feature coverage and desktop/mobile Playwright regression scenario.
+- Made the public structural HTTP gate mandatory before every production promotion and immediately after each production deployment; documented the deferred P1/P2 URL variants separately.
+
 ## 2026-11-30
 
 - Declared only the stable 512px PNG as the public tab icon for preproduction testing.

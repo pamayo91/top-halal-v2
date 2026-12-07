@@ -21,6 +21,10 @@ The structural HTTP SEO gate is mandatory immediately before **every** productio
 
 If a future authorised production deployment of this isolated release must be rolled back, first record the deployed SHA and public `.htaccess` checksum. Revert only the P0 commit (no migration, reseed, import, data repair or database restore), deploy that revert through the normal Git path, clear/rebuild caches, and rerun the structural HTTP gate plus the relevant regression checks. Do not use this plan to undo unrelated work or as permission to alter production now.
 
+### Isolated production promotion prepared on 2026-12-07
+
+The audited production checkout is detached at `9df5185725b3ac751d39a952d16c01dfe4b09315`, whereas validated preproduction is `65fd63a46045a58d97ee0d500b8e4611ae5ec460`. Do **not** merge `develop` or reset the production checkout. After explicit production authorisation only, create a dedicated branch from that exact production SHA and cherry-pick, in order, `ae34867` (`fix(seo): canonicalize direct front controller URLs`) and `65fd63a` (`test(seo): isolate front controller rewrite sentinel`) with `-x`. Inspect every conflict and the resulting full diff; no other `develop` commit is a dependency of this P0 correction. Before touching the checkout, record its SHA and `.htaccess` SHA-256, capture the production regression snapshot, then deploy the reviewed branch without migration or data operation, clear/rebuild caches, and run the structural gate immediately. The rollback is the inverse, isolated revert of those two cherry-picks followed by the same public checks.
+
 ## Git Strategy
 - Remote repository: private GitHub repository at `git@github.com:pamayo91/top-halal-v2.git`.
 - Codex workstation remote URL: `git@github-tophalal-codex:pamayo91/top-halal-v2.git`.
