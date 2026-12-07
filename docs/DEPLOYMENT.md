@@ -13,6 +13,14 @@ This is a COMPLET release. Capture `regression:snapshot --json` before deploymen
 - Production/preproduction secrets live in server-side environment configuration, never Git.
 - Do not deploy to production until the production cutover plan is explicitly approved.
 
+## P0 front-controller SEO release — 2026-12-07
+
+This is a **COMPLET** release. Reproduce the current failure with `composer test:seo-structural` against preproduction before deployment, capture the required regression snapshot immediately before updating the checkout, deploy only the committed `develop` revision to preproduction, clear/rebuild Laravel caches (no migration), run the targeted PHP tests and public Playwright test on desktop and mobile, then run `composer test:seo-structural` and `composer test:regression` with the snapshot run ID. The production checkout and data remain untouched until separately authorised.
+
+The structural HTTP SEO gate is mandatory immediately before **every** production promotion, regardless of MICRO/FAST/COMPLET classification, and immediately after each production deployment. It is non-destructive and runs against the real public production host; a failure blocks promotion or completion.
+
+If a future authorised production deployment of this isolated release must be rolled back, first record the deployed SHA and public `.htaccess` checksum. Revert only the P0 commit (no migration, reseed, import, data repair or database restore), deploy that revert through the normal Git path, clear/rebuild caches, and rerun the structural HTTP gate plus the relevant regression checks. Do not use this plan to undo unrelated work or as permission to alter production now.
+
 ## Git Strategy
 - Remote repository: private GitHub repository at `git@github.com:pamayo91/top-halal-v2.git`.
 - Codex workstation remote URL: `git@github-tophalal-codex:pamayo91/top-halal-v2.git`.

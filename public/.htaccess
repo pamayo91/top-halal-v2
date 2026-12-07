@@ -5,14 +5,52 @@
 
     RewriteEngine On
 
+    # A client request for the front controller is never a canonical public URL.
+    # THE_REQUEST only contains the request line received by Apache, unlike an
+    # internal rewrite to index.php. Keep unsafe methods out of this redirect:
+    # Laravel rejects those before routing so a payload cannot be replayed.
+    RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s/+index\.php(?:[/?\s]|$) [NC]
+    RewriteCond %{HTTP_HOST} ^(?:www\.)?top-halal\.fr(?::[0-9]+)?$ [NC]
+    RewriteRule ^(?:index\.php/?)+$ https://top-halal.fr/ [R=301,L,NE]
+
+    RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s/+index\.php(?:[/?\s]|$) [NC]
+    RewriteCond %{HTTP_HOST} ^(?:www\.)?top-halal\.fr(?::[0-9]+)?$ [NC]
+    RewriteRule ^(?:index\.php/)+(.+?)/?$ https://top-halal.fr/$1 [R=301,L,NE]
+
+    RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s/+index\.php(?:[/?\s]|$) [NC]
+    RewriteCond %{HTTP_HOST} ^dev\.top-halal\.fr(?::[0-9]+)?$ [NC]
+    RewriteRule ^(?:index\.php/?)+$ https://dev.top-halal.fr/ [R=301,L,NE]
+
+    RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s/+index\.php(?:[/?\s]|$) [NC]
+    RewriteCond %{HTTP_HOST} ^dev\.top-halal\.fr(?::[0-9]+)?$ [NC]
+    RewriteRule ^(?:index\.php/)+(.+?)/?$ https://dev.top-halal.fr/$1 [R=301,L,NE]
+
+    # Production has exactly one public host. The explicit index.php rules
+    # above collapse host, scheme and front-controller normalization in one hop.
+    RewriteCond %{HTTP_HOST} ^www\.top-halal\.fr(?::[0-9]+)?$ [NC]
+    RewriteRule ^ https://top-halal.fr%{REQUEST_URI} [R=301,L,NE]
+
     # The active favicon is held in persistent Laravel storage. This must run
     # before the normal existing-file bypass so /favicon.ico never gets stuck
     # on the deployed fallback file after an administrator replacement.
     RewriteRule ^favicon\.ico$ index.php [L]
 
-    # Force HTTPS on preproduction.
+    # Only known public hosts may construct an HTTPS Location. An unsafe
+    # request explicitly targeting index.php is deliberately left for Laravel
+    # to reject before routing, rather than redirecting/replaying its payload.
     RewriteCond %{HTTPS} !=on
-    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+    RewriteCond %{THE_REQUEST} !\s/+index\.php(?:[/?\s]|$) [NC]
+    RewriteCond %{HTTP_HOST} ^top-halal\.fr(?::[0-9]+)?$ [NC]
+    RewriteRule ^ https://top-halal.fr%{REQUEST_URI} [L,R=301,NE]
+
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{THE_REQUEST} !\s/+index\.php(?:[/?\s]|$) [NC]
+    RewriteCond %{HTTP_HOST} ^dev\.top-halal\.fr(?::[0-9]+)?$ [NC]
+    RewriteRule ^ https://dev.top-halal.fr%{REQUEST_URI} [L,R=301,NE]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
