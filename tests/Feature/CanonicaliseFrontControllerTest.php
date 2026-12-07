@@ -76,9 +76,9 @@ class CanonicaliseFrontControllerTest extends TestCase
     public function test_it_does_not_treat_an_internal_front_controller_rewrite_as_a_client_request(): void
     {
         $this->withServerVariables([
-            'THE_REQUEST' => 'GET /restos/lille HTTP/1.1',
-            'REQUEST_URI' => '/restos/lille',
+            'THE_REQUEST' => 'GET /up HTTP/1.1',
+            'REQUEST_URI' => '/up',
             'SCRIPT_NAME' => '/index.php',
-        ])->get('/restos/lille')->assertStatus(404);
+        ])->get('/up')->assertOk();
     }
 }
