@@ -1,8 +1,10 @@
 # Top-Halal V2 — Status
 
-## 2026-12-11 — POC de veille éditoriale OpenAI en validation locale
+## 2026-12-11 — POC de veille éditoriale OpenAI déployé en préproduction
 
-Le POC `editorial:watch` est implémenté comme commande Artisan CLI sans mutation métier, via le contrat `EditorialWatchProvider` et l’adaptateur OpenAI Responses API/web search. Il force la recherche, borne appels/tokens/timeout, n’accepte que les sources réellement retournées par l’API, exige deux domaines indépendants pour retenir un sujet et écrit uniquement des rapports JSON/Markdown privés sous `storage/app/editorial-watch/`. La clé reste absente du dépôt et doit être renseignée seulement dans l’environnement préproduction sécurisé. Le changement est **COMPLET** : tests ciblés, déploiement préproduction, exécution réelle limitée à $1 estimé et gate complète restent à effectuer avant DONE; aucun cron, route publique, UI, génération d’article ou publication n’a été ajouté.
+Le POC `editorial:watch` est déployé par la révision `624fd24` comme commande Artisan CLI sans mutation métier, via le contrat `EditorialWatchProvider` et l’adaptateur OpenAI Responses API/web search. Il force la recherche, borne appels/tokens/timeout, n’accepte que les sources réellement retournées par l’API, exige deux domaines indépendants pour retenir un sujet et écrit uniquement des rapports JSON/Markdown privés sous `storage/app/editorial-watch/`. Les 9 tests Feature ciblés (24 assertions) et la gate complète préproduction (45 Playwright pass, 1 skip) sont verts avec le snapshot `6deeca1c-89fb-4303-b5b9-ebbb6a41cfaa`.
+
+La clé `OPENAI_API_KEY` est absente de préproduction : la commande échoue donc proprement sans appel sortant. Le seul blocage restant est la saisie de cette clé dans `/home/meyo5199/top-halal-v2/.env` côté serveur (permissions 600), suivie de `php artisan config:cache` et d’une exécution réelle `editorial:watch --dry-run --max-cost=1`. Aucun cron, route publique, UI, génération d’article ou publication n’a été ajouté.
 
 ## 2026-12-07 — P0 URLs `/index.php` corrigé et validé en préproduction
 

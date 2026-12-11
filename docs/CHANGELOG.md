@@ -2,7 +2,7 @@
 
 ## 2026-12-11
 
-- Added the experimental, CLI-only `editorial:watch` POC: a provider-neutral OpenAI Responses/web-search adapter, versioned research prompt/source families, structured private JSON/Markdown reports, citation-only source acceptance, independent-source blocking, usage-based cost estimates and no business-data persistence. Preproduction deployment and live run remain pending.
+- Added the experimental, CLI-only `editorial:watch` POC: a provider-neutral OpenAI Responses/web-search adapter, versioned research prompt/source families, structured private JSON/Markdown reports, citation-only source acceptance, independent-source blocking, usage-based cost estimates and no business-data persistence. It is deployed and regression-validated in preproduction; the live experiment remains blocked only by the absent server-side OpenAI key.
 
 ## 2026-12-07
 
