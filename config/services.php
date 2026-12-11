@@ -50,4 +50,11 @@ return [
         'rate_sleep_us' => env('RESTAURANT_WEB_RATE_SLEEP_US', 500000),
     ],
 
+    // Server-side only. The editorial POC is intentionally CLI-only and never
+    // exposes this credential to a public response or to JavaScript.
+    'openai' => [
+        'api_key' => env('OPENAI_API_KEY'),
+        'base_url' => env('OPENAI_BASE_URL', 'https://api.openai.com/v1'),
+    ],
+
 ];

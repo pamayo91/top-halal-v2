@@ -7,6 +7,9 @@ use App\Services\Geocoding\GeocodingService;
 use App\Services\WebEnrichment\GooglePlacesRestaurantWebSourceProvider;
 use App\Services\WebEnrichment\RestaurantWebSourceProvider;
 use App\Services\WebEnrichment\UnavailableRestaurantWebSourceProvider;
+use App\Services\Ai\EditorialWatchProvider;
+use App\Services\Ai\OpenAiEditorialWatchProvider;
+use App\Services\Ai\UnavailableEditorialWatchProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -30,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(GeocodingService::class, GeoPlateformeProvider::class);
         $this->app->bind(RestaurantWebSourceProvider::class, fn () => config('services.restaurant_web.provider') === 'google_places' && filled(config('services.restaurant_web.google_places_key')) ? new GooglePlacesRestaurantWebSourceProvider : new UnavailableRestaurantWebSourceProvider);
+        $this->app->bind(EditorialWatchProvider::class, fn () => config('editorial-watch.provider') === 'openai' && filled(config('services.openai.api_key')) ? new OpenAiEditorialWatchProvider : new UnavailableEditorialWatchProvider);
     }
 
     /**

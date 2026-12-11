@@ -173,6 +173,19 @@ After deploying this release to preproduction, run the forward-only `city_refere
 - Preproduction indexing protection: `X-Robots-Tag: noindex, nofollow` and `robots.txt` disallow-all are active.
 - Sensitive public path checks: `.env`, `composer.json`, `artisan`, `storage/`, `vendor/` and `.git/` are not publicly readable.
 
+## Experimental editorial watch POC
+
+This is a **COMPLET** change: it introduces a provider abstraction and a billable external integration, although its command does not mutate business data. Do not add a scheduler entry, a queue worker or a public route for it.
+
+Before the first real preproduction run, set `OPENAI_API_KEY` only in the server-side `.env` (mode 600); do not put it in Git, a command line, logs or a report. Optionally set `OPENAI_EDITORIAL_MODEL`, `OPENAI_EDITORIAL_TIMEOUT`, `OPENAI_EDITORIAL_MAX_SEARCHES`, `OPENAI_EDITORIAL_MAX_OUTPUT_TOKENS` and `OPENAI_EDITORIAL_MAX_COST`. Then clear/rebuild Laravel configuration and run one bounded experiment through SSH:
+
+```bash
+cd /home/meyo5199/top-halal-v2
+/opt/alt/php84/usr/bin/php artisan editorial:watch --hours=48 --extended-days=7 --limit=5 --min-score=75 --max-cost=1 --dry-run
+```
+
+The command may make a real billable API call even with `--dry-run`; it only writes private `storage/app/editorial-watch/*.json` and `*.md` reports. Inspect the report without copying credentials or raw authorization headers. Complete the pre-deployment snapshot, deployment, targeted Feature tests, one real CLI execution, and `composer test:regression` with the captured snapshot ID before declaring the POC DONE.
+
 ## Apache Layout
 - Confirmed application path before first clone/deploy: `/home/meyo5199/top-halal-v2`.
 - Confirmed Apache DocumentRoot after Laravel setup: `/home/meyo5199/top-halal-v2/public`.
