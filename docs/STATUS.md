@@ -1,5 +1,9 @@
 # Top-Halal V2 — Status
 
+## 2026-12-11 — POC de veille éditoriale OpenAI en validation locale
+
+Le POC `editorial:watch` est implémenté comme commande Artisan CLI sans mutation métier, via le contrat `EditorialWatchProvider` et l’adaptateur OpenAI Responses API/web search. Il force la recherche, borne appels/tokens/timeout, n’accepte que les sources réellement retournées par l’API, exige deux domaines indépendants pour retenir un sujet et écrit uniquement des rapports JSON/Markdown privés sous `storage/app/editorial-watch/`. La clé reste absente du dépôt et doit être renseignée seulement dans l’environnement préproduction sécurisé. Le changement est **COMPLET** : tests ciblés, déploiement préproduction, exécution réelle limitée à $1 estimé et gate complète restent à effectuer avant DONE; aucun cron, route publique, UI, génération d’article ou publication n’a été ajouté.
+
 ## 2026-11-30 — Icône du site unique validée en préproduction
 
 La section Système > Réglages > Icône du site ne présente que l’aperçu actif et l’action « Changer l’icône ». Pour l’essai préproduction, le head public ne déclare qu’un favicon d’onglet : le PNG 512 px stable `site-icon.png`. Au déploiement, les six fichiers publics existants restent strictement inchangés et leur référence persistante est idempotente. Seul l’enregistrement ultérieur d’un PNG 512 × 512 valide conserve ce fichier source puis génère et active ensemble les PNG 16/32/180/192 et l’ICO 16/32/48. L’accueil déclare également `site-icon.png`, URL stable du PNG 512 px destinée notamment à Google. Les cinq tests Feature ciblés passent (42 assertions); les six SHA-256 HTTP ont été comparés au pack actif et les trois pages publiques de référence déclarent les trois icônes attendues. Aucun import BO n’a été réalisé en préproduction.
