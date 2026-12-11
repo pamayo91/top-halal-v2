@@ -77,7 +77,7 @@ class EditorialWatchCommandTest extends TestCase
         $text = json_encode(['subjects' => [$subject], 'platform_coverage' => [], 'limitations' => ['Fixture de test.']], JSON_UNESCAPED_SLASHES);
         return ['id' => 'resp_test', 'model' => 'gpt-6.2-astra', 'usage' => ['input_tokens' => 1000, 'input_tokens_details' => ['cached_tokens' => 100], 'output_tokens' => 500, 'output_tokens_details' => ['reasoning_tokens' => 40]], 'output' => [
             ['type' => 'web_search_call', 'action' => ['type' => 'search', 'query' => 'test', 'sources' => [['url' => 'https://www.service-public.fr/actualite/test', 'title' => 'Service Public'], ['url' => 'https://www.insee.fr/fr/test', 'title' => 'INSEE']]]],
-            ['type' => 'message', 'content' => [['type' => 'output_text', 'text' => $text, 'annotations' => [['type' => 'url_citation', 'url' => 'https://www.service-public.fr/actualite/test', 'title' => 'Service Public'], ['type' => 'url_citation', 'url' => 'https://www.insee.fr/fr/test', 'title' => 'INSEE']]]],
+            ['type' => 'message', 'content' => [['type' => 'output_text', 'text' => $text, 'annotations' => [['type' => 'url_citation', 'url' => 'https://www.service-public.fr/actualite/test', 'title' => 'Service Public'], ['type' => 'url_citation', 'url' => 'https://www.insee.fr/fr/test', 'title' => 'INSEE']]]]],
         ]];
     }
 
