@@ -1,5 +1,13 @@
 # Architectural & Product Decisions
 
+## 2026-12-11 — D061 — Veille éditoriale OpenAI bornée, privée et sans persistance (COMPLET)
+
+Le POC de veille est une primitive de service partagée et une intégration fournisseur externe : il est donc classé **COMPLET**, même sans écriture métier. La commande CLI `editorial:watch` appelle uniquement le contrat interne `EditorialWatchProvider`; l’adaptateur OpenAI Responses API est sélectionné par configuration serveur, de sorte que les futurs fournisseurs ne modifieront pas la logique de rapport/qualification. Aucun secret, header d’autorisation, corps brut contenant des données sensibles ou rapport n’est rendu publiquement.
+
+L’exécution est volontairement sans persistance métier avec ou sans `--dry-run`; seuls les rapports techniques privés `storage/app/editorial-watch/` peuvent être écrits. La recherche web est imposée mais techniquement bornée par `max_tool_calls`, `max_output_tokens`, timeout et un seul retry. Le seuil `--max-cost` est préflighté contre le pire coût connu appels/sortie, puis le rapport expose une estimation calculée depuis `usage`; il n’est jamais décrit comme un plafond de facturation garanti.
+
+Les sources exploitées sont exclusivement les annotations de citation et les sources de `web_search_call` retournées par Responses API. Une URL écrite par le modèle seule est écartée. Une proposition n’est retenue que si deux domaines distincts sont effectivement retournés, ce qui bloque indépendamment du score toute proposition insuffisamment corroborée. Aucune actualité non corroborée ne peut être présentée comme prête à rédiger.
+
 ## 2026-12-07 — D060 — Normalisation front-controller et gate SEO HTTP réelle (COMPLET)
 
 Une requête publique explicite vers `/index.php` créait une seconde arborescence indexable parce que Symfony utilisait le script demandé comme base d’URL. La correction est volontairement bicouche : Apache identifie seulement la ligne `THE_REQUEST` reçue du client et redirige les GET/HEAD vers l’origine HTTPS connue en une seule étape ; le middleware Laravel placé avant les redirects historiques couvre tout contournement Apache, protège la génération d’URL et refuse les méthodes non sûres par 404 sans rediriger ni rejouer leur payload. Le sous-domaine `www` est ramené vers l’hôte production unique sans construire une Location depuis un Host non fiable. Le rayon global, les réécritures, canonical, sitemap, robots et toutes les familles publiques rendent ce changement COMPLET.

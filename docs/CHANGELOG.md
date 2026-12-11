@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11
+
+- Added the experimental, CLI-only `editorial:watch` POC: a provider-neutral OpenAI Responses/web-search adapter, versioned research prompt/source families, structured private JSON/Markdown reports, citation-only source acceptance, independent-source blocking, usage-based cost estimates and no business-data persistence. Preproduction deployment and live run remain pending.
+
 ## 2026-12-07
 
 - Corrected structural SEO canonicalisation for explicit `/index.php` requests through Apache `THE_REQUEST` rules and a Laravel defense in depth; unsafe prefixed requests now stop at 404 without payload replay.

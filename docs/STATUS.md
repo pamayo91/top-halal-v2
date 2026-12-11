@@ -1,5 +1,9 @@
 # Top-Halal V2 — Status
 
+## 2026-12-11 — POC de veille éditoriale OpenAI en validation locale
+
+Le POC `editorial:watch` est implémenté comme commande Artisan CLI sans mutation métier, via le contrat `EditorialWatchProvider` et l’adaptateur OpenAI Responses API/web search. Il force la recherche, borne appels/tokens/timeout, n’accepte que les sources réellement retournées par l’API, exige deux domaines indépendants pour retenir un sujet et écrit uniquement des rapports JSON/Markdown privés sous `storage/app/editorial-watch/`. La clé reste absente du dépôt et doit être renseignée seulement dans l’environnement préproduction sécurisé. Le changement est **COMPLET** : tests ciblés, déploiement préproduction, exécution réelle limitée à $1 estimé et gate complète restent à effectuer avant DONE; aucun cron, route publique, UI, génération d’article ou publication n’a été ajouté.
+
 ## 2026-12-07 — P0 URLs `/index.php` corrigé et validé en préproduction
 
 La révision préproduction `65fd63a` supprime la seconde racine indexable : Apache normalise les requêtes clientes GET/HEAD explicites vers le front controller avec `THE_REQUEST`, Laravel couvre les contournements avant les redirects historiques et refuse les méthodes non sûres par 404 sans redirection. `www.top-halal.fr` est aussi ramené vers l’hôte production canonique. La gate HTTP réelle a d’abord reproduit le `200` parasite, puis passe après déploiement sur 14 familles et 8 414 URLs de sitemap ; elle signale explicitement, sans les corriger, les variantes P1/P2 encodées, de casse, de slash et de pagination. Les 7 tests Feature ciblés, le scénario Playwright P0 desktop/mobile, le parcours BO en lecture seule avec le compte de test, le crawl comparatif (30 URLs propres de chaque seed) et la gate complète (45 passes, 1 skip) sont verts avec le snapshot `780ca8e2-3915-4207-82fc-f7b2a1efd6d6`.
